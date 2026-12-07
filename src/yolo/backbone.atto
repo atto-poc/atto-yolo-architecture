@@ -1,0 +1,2 @@
+// Planned graph: stride-2 convolution stages, SiLU and residual blocks.
+// Emit stride 8, 16, 32 feature maps. No trained backbone implemented yet.

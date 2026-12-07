@@ -1,0 +1,4 @@
+// SiLU = x * sigmoid(x). Stable sigmoid implementation pending math API qualification.
+fnc silu_from_sigmoid(float x, float sigmoid_x) -> float {
+    return x * sigmoid_x
+}

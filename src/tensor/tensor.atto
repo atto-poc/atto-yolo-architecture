@@ -1,0 +1,4 @@
+// Draft scalar shape contract. Positive dimensions only; cap elements before allocation.
+fnc valid_shape(int n, int c, int h, int w) -> bool {
+    return n > 0 and c > 0 and h > 0 and w > 0
+}

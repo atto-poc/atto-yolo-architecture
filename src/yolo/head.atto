@@ -1,0 +1,8 @@
+// Planned anchor-free detection head: per-location box distances and class logits.
+// Decode to original image coordinates after reversing letterbox transform.
+fnc box_area(float width, float height) -> float {
+    if width <= 0.0 or height <= 0.0 then
+        return 0.0
+    fi
+    return width * height
+}

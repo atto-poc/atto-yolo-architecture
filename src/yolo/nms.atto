@@ -1,0 +1,9 @@
+// Scalar IoU primitive; caller validates finite nonnegative areas and intersection.
+fnc intersection_over_union(float intersection, float area_a, float area_b) -> float {
+    let union_area = area_a + area_b - intersection
+    if union_area <= 0.0 then
+        return 0.0
+    fi
+    return intersection / union_area
+}
+// Full class-aware stable sorting and suppression pending.

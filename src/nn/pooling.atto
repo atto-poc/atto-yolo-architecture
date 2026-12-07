@@ -1,0 +1,6 @@
+fnc pool_max(float a, float b) -> float {
+    if a > b then
+        return a
+    fi
+    return b
+}

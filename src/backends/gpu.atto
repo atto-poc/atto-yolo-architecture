@@ -1,0 +1,4 @@
+// GPU dispatch and fence-owned buffers pending.
+fnc gpu_inference_ready() -> bool {
+    return false
+}

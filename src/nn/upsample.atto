@@ -1,0 +1,4 @@
+// Nearest-neighbor 2x source coordinate, nonnegative input only.
+fnc source_coordinate(int output_coordinate) -> int {
+    return output_coordinate / 2
+}

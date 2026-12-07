@@ -1,0 +1,5 @@
+// Native CPU backend is the first implementation target.
+// Do not advertise inference support until the full graph passes differential tests.
+fnc cpu_inference_ready() -> bool {
+    return false
+}

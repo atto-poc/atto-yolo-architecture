@@ -1,0 +1,2 @@
+// Actor contract: own model session and scratch arena; bounded in-flight requests.
+// Keep graph operators in one execution context, not one actor per layer.

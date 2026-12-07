@@ -1,0 +1,3 @@
+// Contract: one owning frame buffer, read-only borrows during inference.
+// Transfer ownership between stages; do not retain aliases after transfer.
+// Allocation and checked byte sizing pending compiler qualification.

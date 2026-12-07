@@ -1,0 +1,4 @@
+// Initial scalar smoke entry point; full graph wiring pending.
+fnc main() -> int {
+    return 0
+}

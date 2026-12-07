@@ -1,0 +1,4 @@
+// NCHW contiguous layout. Caller must validate dimensions, bounds and checked products.
+fnc nchw_offset(int n, int c, int y, int x, int channels, int height, int width) -> int {
+    return ((n * channels + c) * height + y) * width + x
+}

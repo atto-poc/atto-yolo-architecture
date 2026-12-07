@@ -1,0 +1,2 @@
+// Actor contract: RGB -> letterbox -> normalized NCHW tensor.
+// Preserve scale and padding metadata; transfer owned tensor to inference.

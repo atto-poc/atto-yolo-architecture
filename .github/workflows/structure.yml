@@ -1,0 +1,17 @@
+name: Source policy
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enforce Python-free source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "$(git ls-files '*.py' '*.pyc' 'requirements*.txt' 'pyproject.toml' 'Pipfile' 'reference/python/*')"
+          test -f src/main.atto
+          test -f reference/atto/scalar.atto
+          echo 'Source policy only; compiler and inference qualification pending.'
