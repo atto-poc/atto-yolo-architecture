@@ -1,9 +1,5 @@
 # Atto YOLO architecture
 
-Python-free independent YOLO-style inference orchestration PoC. Atto application primitives; independent JavaScript host verification only. No pretrained weights, graph execution, real camera or live detection included.
+Python-free independent YOLO-style orchestration PoC. Draft Atto scalar predicates plus executable JavaScript host references for bounded admission, RGB preprocessing, NMS and an experimental ONNX CPU adapter. No weights or actual trained inference verified.
 
-Pipeline target: capture -> bounded admission -> RGB preprocessing -> CPU/GPU/ONNX worker pool -> deterministic class-aware NMS -> detection events. Reserve capacity before allocation; transfer exclusive frame ownership, release exactly once on completion/cancel; no implicit backend fallback.
-
-Bounded profile v1: batch 1, RGB, max 2048x2048, max 64 admitted frames (configure a separate total byte budget before allocation). Scalar checked sizing, offsets, admission predicates and exact integer-pixel pair suppression are implemented as draft Atto source, not compiler-qualified. Full NMS, actor execution, model adapters and profiling remain pending.
-
-Run independent model: `node verification/bounded-model.mjs`. See [verification](verification/README.md) for arithmetic and transition invariants, [conformance](tests/conformance/README.md) for nine-backend qualification, and [benchmarks](benchmarks/README.md) for metrics. Host-model success is not native inference or compiler parity.
+See [CPU model boundary](reference/host/ONNX_CPU.md), [preprocessing](verification/PREPROCESS.md), [lifecycle](verification/FRAME_LIFECYCLE.md) and [conformance](tests/conformance/README.md). Run the host verification scripts in `.github/workflows/bounded-model.yml`; run `node examples/synthetic-vision.mjs` for a synthetic detection example, not neural inference. Native actor integration, nine-backend qualification, device fences and physical memory bounds remain pending.

@@ -1,0 +1,43 @@
+// Explicit decoded-detection model ABI; not a raw Ultralytics head decoder.
+export function validateProfile(p){
+ if(!p||typeof p!=="object")throw RangeError("profile");
+ const {width,height,maxRows,classes,inputName,outputName,sha256}=p;
+ if(![width,height].every(x=>Number.isInteger(x)&&x>=1&&x<=2048)||!Number.isInteger(maxRows)||maxRows<1||maxRows>1024||!Number.isInteger(classes)||classes<1||classes>65536||typeof inputName!=="string"||!inputName||typeof outputName!=="string"||!outputName||inputName===outputName||typeof sha256!=="string"||!/^[a-f0-9]{64}$/.test(sha256))throw RangeError("profile");
+ return Object.freeze({width,height,maxRows,classes,inputName,outputName,sha256});
+}
+export function decodeRows(data,rows,p){
+ if(!(data instanceof Float32Array)||!Number.isInteger(rows)||rows<0||rows>p.maxRows||data.length!==6*rows)throw RangeError("output extent");
+ const boxes=[];
+ for(let i=0;i<rows;i++){
+ const [x1,y1,x2,y2,score,cls]=data.subarray(6*i,6*i+6);
+ if(![x1,y1,x2,y2,score,cls].every(Number.isFinite)||![x1,y1,x2,y2,cls].every(Number.isInteger)||x1<0||y1<0||x2>p.width||y2>p.height||x1>=x2||y1>=y2||score<0||score>1||cls<0||cls>=p.classes)throw RangeError("invalid model row");
+ boxes.push({x1,y1,x2,y2,score:Math.round(score*1000000),cls});
+ }
+ return boxes;
+}
+export function makeAdapter(session,Tensor,profile,nms){
+ const p=validateProfile(profile);
+ if(!session||!Array.isArray(session.inputNames)||session.inputNames.length!==1||session.inputNames[0]!==p.inputName||!Array.isArray(session.outputNames)||session.outputNames.length!==1||session.outputNames[0]!==p.outputName||typeof session.run!=="function"||typeof session.release!=="function"||typeof Tensor!=="function")throw RangeError("session interface");
+ let busy=false,closed=false;
+ return Object.freeze({
+ async infer(input,threshold=50,signal){
+ if(closed||busy)throw Error("adapter unavailable");
+ if(!(input instanceof Float32Array)||input.length!==3*p.width*p.height||!Number.isInteger(threshold)||threshold<0||threshold>100)throw RangeError("input extent or threshold");
+ if(signal?.aborted)throw Error("cancelled");
+ busy=true;
+ try{
+ // Copy to prevent caller mutation while the runtime owns the input.
+ const owned=new Float32Array(input);
+ for(const x of owned)if(!Number.isFinite(x)||x<0||x>1)throw RangeError("input domain");
+ const feeds=Object.create(null);feeds[p.inputName]=new Tensor("float32",owned,[1,3,p.height,p.width]);
+ const outputs=await session.run(feeds,[p.outputName]);
+ if(signal?.aborted)throw Error("cancelled");
+ const out=outputs?.[p.outputName];
+ if(!out||out.type!=="float32"||!Array.isArray(out.dims)||out.dims.length!==2||out.dims[1]!==6)throw RangeError("output signature");
+ const boxes=decodeRows(out.data,out.dims[0],p);
+ return nms(boxes,threshold).map(i=>Object.freeze({...boxes[i]}));
+ }finally{busy=false;}
+ },
+ async close(){if(busy)throw Error("adapter busy");if(closed)return;closed=true;await session.release();}
+ });
+}
