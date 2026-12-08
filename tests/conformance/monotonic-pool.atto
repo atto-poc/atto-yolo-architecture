@@ -1,0 +1,10 @@
+// Candidate scalar sampled deadline guard. Native compilation not qualified.
+fnc live_at(int now, int deadline) -> bool {
+    return now < deadline
+}
+fnc main() -> int {
+    if !live_at(9, 10) or live_at(10, 10) or live_at(11, 10) then
+        return 1
+    fi
+    return 0
+}

@@ -16,3 +16,4 @@ jobs:
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
           sh verification/run-pool-deadline.sh
           sh verification/run-sleeping-pool.sh
+          sh verification/run-monotonic-pool.sh

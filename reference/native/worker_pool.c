@@ -15,28 +15,47 @@ static void dequeue(worker_pool *p,unsigned i){
 }
 int wp_init(worker_pool *p,uint32_t base,unsigned slots,unsigned workers,unsigned budget,uint32_t ceiling){
  if(!p||!base||!slots||slots>WP_MAX_SLOTS||!workers||workers>slots||budget<16||!ceiling||base>UINT32_MAX-(slots-1))return 0;
- atomic_init(&p->lock,0);p->base=base;p->slots=slots;p->workers=workers;p->budget=budget;p->used=0;p->active=0;p->mode=WP_OPEN;p->queued=0;p->now=0;
+ atomic_init(&p->lock,0);p->base=base;p->slots=slots;p->workers=workers;p->budget=budget;p->used=0;p->active=0;p->mode=WP_OPEN;p->queued=0;p->now=0;p->clock_now=0;
  for(unsigned i=0;i<slots;i++){slot_init(&p->s[i],base+i,ceiling);p->timed[i]=0;p->deadline[i]=0;}
  return 1;
 }
+static void refresh(worker_pool *p);
 static int admit(worker_pool *p,uint32_t image,int limit,unsigned timed,uint64_t deadline,slot_ticket *out){
  if(!p||!out||image>65535u||limit<0||limit>16)return 0;
- lock(p);unsigned cost=charge(limit);if(p->mode!=WP_OPEN||(timed&&deadline<=p->now)||cost>p->budget-p->used){unlock(p);return 0;}
+ lock(p);refresh(p);unsigned cost=charge(limit);if(p->mode!=WP_OPEN||(timed&&deadline<=p->now)||cost>p->budget-p->used){unlock(p);return 0;}
  for(unsigned i=0;i<p->slots;i++)if(slot_admit(&p->s[i],image,limit,out)){p->timed[i]=timed;p->deadline[i]=deadline;p->order[p->queued++]=i;p->used+=cost;unlock(p);return 1;}
  unlock(p);return 0;
 }
 int wp_admit(worker_pool *p,uint32_t image,int limit,slot_ticket *out){return admit(p,image,limit,0,0,out);}
 int wp_admit_until(worker_pool *p,uint32_t image,int limit,uint64_t deadline,slot_ticket *out){return admit(p,image,limit,1,deadline,out);}
-int wp_advance_time(worker_pool *p,uint64_t now){
- if(!p)return 0;
- lock(p);if(now<p->now){unlock(p);return 0;}p->now=now;
+static void advance_locked(worker_pool *p,uint64_t now){
+ p->now=now;
  for(unsigned i=0;i<p->slots;i++){
   result_slot *s=&p->s[i];if(!p->timed[i]||p->deadline[i]>now)continue;
   slot_ticket t={s->owner,s->generation};
   if(s->phase==QUEUED){unsigned cost=charge(s->limit);if(slot_cancel(s,t)){dequeue(p,i);p->used-=cost;}}
   else if(s->phase==RUNNING)slot_cancel(s,t);
  }
- unlock(p);return 1;
+}
+static void refresh(worker_pool *p){if(p->clock_now){uint64_t n=p->clock_now();if(n>=p->now)advance_locked(p,n);}}
+int wp_enable_clock(worker_pool *p,uint64_t (*clock_now)(void)){
+ if(!p||!clock_now)return 0;
+ lock(p);if(p->clock_now||p->now||p->used||p->mode!=WP_OPEN){unlock(p);return 0;}
+ p->clock_now=clock_now;refresh(p);unlock(p);return 1;
+}
+int wp_advance_time(worker_pool *p,uint64_t now){
+ if(!p)return 0;
+ lock(p);if(p->clock_now||now<p->now){unlock(p);return 0;}advance_locked(p,now);unlock(p);return 1;
+}
+int wp_clock_poll(worker_pool *p,uint64_t *next){
+ if(!p||!next)return 0;
+ lock(p);if(!p->clock_now){unlock(p);return 0;}refresh(p);
+ int found=0;uint64_t best=0;
+ for(unsigned i=0;i<p->slots;i++)if(p->timed[i]&&(p->s[i].phase==QUEUED||p->s[i].phase==RUNNING)){
+  if(!found||p->deadline[i]<best){best=p->deadline[i];found=1;}
+ }
+ if(found)*next=best;
+ unlock(p);return found;
 }
 int wp_cancel(worker_pool *p,slot_ticket t){if(!p)return 0;lock(p);result_slot *s=find(p,t);int ok=0;if(s){int queued=s->phase==QUEUED;unsigned cost=charge(s->limit);ok=slot_cancel(s,t);if(ok&&queued){dequeue(p,t.owner-p->base);p->used-=cost;}}unlock(p);return ok;}
 int wp_release(worker_pool *p,slot_ticket t){if(!p)return 0;lock(p);result_slot *s=find(p,t);int ok=0;if(s){unsigned cost=charge(s->limit);ok=slot_release(s,t);if(ok)p->used-=cost;}unlock(p);return ok;}
@@ -49,7 +68,7 @@ static int run_claimed(worker_pool *p,slot_ticket t,result_slot *s){
  wp_test_hook();
 #endif
  int tmp[16];int n=graph_infer(image,limit,tmp,16);
- lock(p);s=find(p,t);if(!s||(s->phase!=RUNNING&&s->phase!=CANCELLING)){unlock(p);return -1;}
+ lock(p);refresh(p);s=find(p,t);if(!s||(s->phase!=RUNNING&&s->phase!=CANCELLING)){unlock(p);return -1;}
  p->active--;
  if(s->phase==CANCELLING||n<0||n>limit){int cancelled=s->phase==CANCELLING;unsigned cost=charge(s->limit);if(!cancelled)slot_cancel(s,t);slot_ack(s,t);p->used-=cost;unlock(p);return cancelled?2:-1;}
  for(int i=0;i<n;i++)s->result[i]=tmp[i];
@@ -58,13 +77,13 @@ static int run_claimed(worker_pool *p,slot_ticket t,result_slot *s){
 
 int wp_run(worker_pool *p,slot_ticket t){
  if(!p)return 0;
- lock(p);result_slot *s=find(p,t);
+ lock(p);refresh(p);result_slot *s=find(p,t);
  if(p->mode==WP_ABORT||!s||p->active>=p->workers||!slot_dispatch(s,t)){unlock(p);return 0;}
  return run_claimed(p,t,s);
 }
 int wp_run_next(worker_pool *p,slot_ticket *out){
  if(!p||!out)return 0;
- lock(p);
+ lock(p);refresh(p);
  if(p->mode==WP_ABORT||!p->queued||p->active>=p->workers){unlock(p);return 0;}
  result_slot *s=&p->s[p->order[0]];slot_ticket t={s->owner,s->generation};
  if(!slot_dispatch(s,t)){unlock(p);return -1;}
