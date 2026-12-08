@@ -1,10 +1,12 @@
 // Independent int8 host reference; no native compiler or model accuracy claim.
 function checkedMap(t){
  const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
- if(!t||!int(t.c,1,16)||!int(t.h,1,64)||!int(t.w,1,64)||!Array.isArray(t.data)||t.data.length!==t.c*t.h*t.w)throw RangeError("tensor shape");
- const data=Array.from(t.data);
- if(!data.every(v=>int(v,-128,127)))throw RangeError("int8 data");
- return {c:t.c,h:t.h,w:t.w,data};
+ if(!t)throw RangeError("tensor shape");
+ const {c,h,w,data:raw}=t;
+ if(!int(c,1,16)||!int(h,1,64)||!int(w,1,64)||!Array.isArray(raw)||raw.length!==c*h*w)throw RangeError("tensor shape");
+ const data=new Array(c*h*w);
+ for(let i=0;i<data.length;i++){const v=raw[i];if(!Object.prototype.hasOwnProperty.call(raw,i)||!int(v,-128,127))throw RangeError("int8 data");data[i]=v;}
+ return {c,h,w,data};
 }
 export function requantize(x,m,shift,z=0){
  if(!Number.isInteger(x)||x< -2147483648||x>2147483647||!Number.isInteger(m)||m<0||m>65535||!Number.isInteger(shift)||shift<0||shift>31||!Number.isInteger(z)||z< -128||z>127)throw RangeError("quantization");

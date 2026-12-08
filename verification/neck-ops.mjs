@@ -21,3 +21,8 @@ function verify(requantize,pool2,up2,concatChannels){
  return {quant,layouts,pool,up,fusion,invalid};
 }
 console.log(JSON.stringify(verify(requantize,pool2,up2,concatChannels)));
+
+const adversarial=[-128,0,1,127];
+adversarial[Symbol.iterator]=()=>{throw Error('unexpected iterator invocation')};
+if(pool2({c:1,h:2,w:2,data:adversarial}).data[0]!==127)throw Error('indexed copy');
+console.log('indexed-copy-control: PASS');
