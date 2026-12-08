@@ -138,3 +138,38 @@ int ct_requant(concurrent_tensor*d,to_ticket dk,concurrent_tensor*s,to_ticket sk
  }
  unlock(b);unlock(a);return ok;
 }
+
+/* Fixed graph specialization: retain only the visible cells, not full owners.
+ * Source and destination lock intervals are disjoint. No scratch ID needed. */
+static int8_t graph_sat(int v){return (int8_t)(v< -128?-128:v>127?127:v);}
+int ct_graph_compact(concurrent_tensor*d,to_ticket dk,concurrent_tensor*s,to_ticket sk){
+ if(!d||!s||d==s||d->core.owner==s->core.owner)return 0;
+ int8_t input[16],depth[16],output[32];
+ lock(s);
+ int ok=reader(&s->core,sk)&&s->core.c==1&&s->core.h==4&&s->core.w==4;
+ if(ok)for(unsigned i=0;i<16;i++)input[i]=s->core.data[i];
+ unlock(s);
+ if(!ok)return 0;
+ for(unsigned y=0;y<4;y++)for(unsigned x=0;x<4;x++){
+  unsigned i=y*4+x;
+  int v=2*(int)input[i]-(y?input[i-4]:0)+(x<3?input[i+1]:0)-1;
+  depth[i]=graph_sat(v);
+ }
+ for(unsigned y=0;y<4;y++)for(unsigned x=0;x<4;x++){
+  unsigned i=y*4+x,j=(y/2)*8+(x/2)*2;
+  int p=depth[j];
+  if(depth[j+1]>p)p=depth[j+1];
+  if(depth[j+4]>p)p=depth[j+4];
+  if(depth[j+5]>p)p=depth[j+5];
+  for(unsigned c=0;c<2;c++){
+   int v=graph_sat(c?-2*depth[i]+3*p-1:3*depth[i]-2*p+1);
+   int a=v*3,mag=a<0?-a:a,q=(mag+1)/2;
+   output[c*16+i]=graph_sat((a<0?-q:q)-2);
+  }
+ }
+ lock(d);
+ ok=writer(&d->core,dk)&&d->core.c==2&&d->core.h==4&&d->core.w==4;
+ if(ok)for(unsigned i=0;i<32;i++)d->core.data[i]=output[i];
+ unlock(d);
+ return ok;
+}
