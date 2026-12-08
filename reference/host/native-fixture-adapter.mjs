@@ -1,6 +1,7 @@
 // Local fixed-profile synthetic adapter. Trusted controller and executable only.
 import {spawn} from 'node:child_process';
 import {types} from 'node:util';
+import {isCancelled} from './input.mjs';
 import {fileURLToPath} from 'node:url';
 const controller=fileURLToPath(new URL('../../verification/controller.py',import.meta.url));
 const cap=4096;
@@ -30,12 +31,16 @@ export function decodeReply(b,g){
  const [x1,y1,x2,y2,score,cls]=decodeReplyData(b,g);
  return [{x1,y1,x2,y2,score:Math.round(score*1e6),cls}];
 }
-export function createNativeFixtureTransport({python='/usr/bin/python3',allowKnownDiagnostics=false,onReceipt=()=>{}}={}){
- let generation=0;
+export function createNativeFixtureTransport({python='/usr/bin/python3',allowKnownDiagnostics=false,onReceipt=()=>{},maxInFlight=1}={}){
+ if(!Number.isInteger(maxInFlight)||maxInFlight<1||maxInFlight>64||typeof onReceipt!=='function'||typeof allowKnownDiagnostics!=='boolean')throw RangeError('transport configuration');
+ let generation=0,active=0;
  return async function run(input,signal){
-  if(signal?.aborted)throw Error('cancelled');
+  if(active>=maxInFlight)throw Error('transport capacity');
+  if(isCancelled(signal))throw Error('cancelled');
   if(generation===2147483647)throw Error('generation exhausted');
   const g=++generation,b=encodeRequest(g,input);
+  active++;
+  try{
   const result=await new Promise((resolve,reject)=>{
    const p=spawn(python,[controller,...(allowKnownDiagnostics?['--allow-known-diagnostics']:[])],{stdio:['pipe','pipe','pipe'],env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'}});
    let stdout=[],stderr=[],outBytes=0,errBytes=0,overflow=false,error=null;
@@ -46,8 +51,11 @@ export function createNativeFixtureTransport({python='/usr/bin/python3',allowKno
    p.on('close',(code,sig)=>{if(error||overflow||code!==0||sig)reject(Error('controller failed'));else resolve({bytes:Buffer.concat(stdout),receipt:Buffer.concat(stderr).toString('utf8')});});
    p.stdin.end(b);
   });
-  if(signal?.aborted)throw Error('cancelled');
-  const data=decodeReplyData(result.bytes,g);onReceipt(JSON.parse(result.receipt));return data;
+  if(isCancelled(signal))throw Error('cancelled');
+  const data=decodeReplyData(result.bytes,g);onReceipt(JSON.parse(result.receipt));
+  if(isCancelled(signal))throw Error('cancelled');
+  return data;
+  }finally{active--;}
  };
 }
 

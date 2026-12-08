@@ -7,7 +7,7 @@ let controls=0, cases=0;const receipts=[];
 const run=createNativeFixtureAdapter({allowKnownDiagnostics:true,onReceipt:r=>receipts.push(r)});
 for(const s of [0,.125,.25,.5,.75,.875,1]){assert.deepEqual(await run(fixture(s)),[{x1:0,y1:0,x2:1,y2:1,score:s*1e6,cls:0}]);cases++;}
 await assert.rejects(()=>createNativeFixtureAdapter()(fixture(.5)),/controller failed/);controls++;
-await assert.rejects(()=>run(fixture(.5),{aborted:true}),/cancelled/);controls++;
+const cancelled=new AbortController();cancelled.abort();await assert.rejects(()=>run(fixture(.5),cancelled.signal),/cancelled/);controls++;
 const valid=encodeRequest(1,fixture(.5));valid.write('AVR1');
 for(const f of [()=>decodeReply(valid,2),()=>decodeReply(valid.subarray(0,39),1),()=>decodeReply(Buffer.concat([valid,Buffer.alloc(1)]),1),()=>{let b=Buffer.from(valid);b.writeUInt32LE(1,12);decodeReply(b,1)},()=>{let b=Buffer.from(valid);b.writeFloatLE(NaN,16);decodeReply(b,1)},()=>encodeRequest(0,fixture(.5)),()=>encodeRequest(1,new Float32Array(5))]){assert.throws(f,RangeError);controls++;}
 const s=createInferenceSupervisor({capacity:3,workers:1,byteBudget:72,maxElements:6,run});
