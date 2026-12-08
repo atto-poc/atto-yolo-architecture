@@ -80,3 +80,27 @@ int ct_conv1(concurrent_tensor*d,to_ticket dk,concurrent_tensor*s,to_ticket sk,c
  }
  unlock(b);unlock(a);return ok;
 }
+static int resample(concurrent_tensor*d,to_ticket dk,concurrent_tensor*s,to_ticket sk,int up){
+ if(!d||!s||d==s||d->core.owner==s->core.owner)return 0;
+ concurrent_tensor*a=d->core.owner<s->core.owner?d:s;
+ concurrent_tensor*b=a==d?s:d;
+ lock(a);lock(b);
+ tensor_owner *dst=&d->core,*src=&s->core;
+ int ok=writer(dst,dk)&&reader(src,sk)&&src->length&&dst->length&&dst->c==src->c;
+ if(ok)ok=up?(dst->h==2*src->h&&dst->w==2*src->w):(dst->h==src->h/2&&dst->w==src->w/2);
+ if(ok)for(unsigned z=0;z<dst->c;z++)for(unsigned y=0;y<dst->h;y++)for(unsigned x=0;x<dst->w;x++){
+  int v;
+  if(up)v=src->data[(z*src->h+y/2)*src->w+x/2];
+  else{
+   unsigned i=(z*src->h+2*y)*src->w+2*x;
+   v=src->data[i];
+   if(src->data[i+1]>v)v=src->data[i+1];
+   if(src->data[i+src->w]>v)v=src->data[i+src->w];
+   if(src->data[i+src->w+1]>v)v=src->data[i+src->w+1];
+  }
+  dst->data[(z*dst->h+y)*dst->w+x]=(int8_t)v;
+ }
+ unlock(b);unlock(a);return ok;
+}
+int ct_pool2(concurrent_tensor*d,to_ticket dk,concurrent_tensor*s,to_ticket sk){return resample(d,dk,s,sk,0);}
+int ct_up2(concurrent_tensor*d,to_ticket dk,concurrent_tensor*s,to_ticket sk){return resample(d,dk,s,sk,1);}
