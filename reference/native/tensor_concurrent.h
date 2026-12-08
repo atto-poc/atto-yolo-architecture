@@ -1,0 +1,20 @@
+#ifndef ATTO_TENSOR_CONCURRENT_H
+#define ATTO_TENSOR_CONCURRENT_H
+#include <stdatomic.h>
+#include "tensor_owner.h"
+/* All access must go through this adapter. Init before publication; no copying,
+ * reinitialization or destruction until all calls have joined. Caller guarantees
+ * unique owner incarnation, valid nonaliasing arguments and trusted tickets.
+ * Serialized linearization, not lock-free or fair. */
+typedef struct { atomic_uint gate; tensor_owner core; unsigned closed; } concurrent_tensor;
+int ct_init(concurrent_tensor*,uint32_t,uint32_t);
+int ct_reshape(concurrent_tensor*,unsigned,unsigned,unsigned);
+int ct_acquire(concurrent_tensor*,int,to_ticket*);
+int ct_release(concurrent_tensor*,to_ticket);
+int ct_read(concurrent_tensor*,to_ticket,unsigned,unsigned,unsigned,int*);
+int ct_write(concurrent_tensor*,to_ticket,unsigned,unsigned,unsigned,int);
+/* Close seals admission and reshape; live leases remain usable until release. */
+int ct_close(concurrent_tensor*);
+/* Informational only: does not authorize object destruction. */
+int ct_drained(concurrent_tensor*);
+#endif
