@@ -19,3 +19,4 @@ jobs:
           node verification/channel-conv.mjs
           node verification/neck-ops.mjs
           node verification/integrated-graph.mjs
+          node verification/checked-input.mjs

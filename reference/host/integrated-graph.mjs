@@ -1,11 +1,11 @@
+import {checkedArray} from './checked-input.mjs';
 import {convChannels} from './channel-conv.mjs';
 import {requantize,pool2,up2,concatChannels} from './neck-ops.mjs';
 import {nms} from './nms.mjs';
 // Fixed synthetic two-class graph; not trained YOLO or native Atto execution.
 export function infer(image,limit=16){
  if(!Array.isArray(image)||image.length!==16||!Number.isInteger(limit)||limit<0||limit>16)throw RangeError("graph input");
- const pixels=new Array(16);
- for(let i=0;i<16;i++){const v=image[i];if(!Object.prototype.hasOwnProperty.call(image,i)||(v!==0&&v!==1))throw RangeError("binary pixel");pixels[i]=v;}
+ const pixels=checkedArray(image,16,v=>v===0||v===1);
  const local=convChannels(pixels,4,4,1,2,[1,-1],1,1,0,[0,1]);
  const fine={c:2,h:4,w:4,data:local.data.map(v=>requantize(v,1,0))};
  const coarse=pool2(fine),expanded=up2(coarse),fused=concatChannels(fine,expanded);
