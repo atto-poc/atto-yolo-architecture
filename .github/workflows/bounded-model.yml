@@ -9,4 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Independent bounded verification (not Atto execution)
-        run: node verification/bounded-model.mjs
+        run: |
+          node verification/bounded-model.mjs
+          node verification/frame-lifecycle.mjs

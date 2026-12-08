@@ -1,0 +1,16 @@
+// Candidate standalone scalar guest; compile on each backend before claiming parity.
+fnc main() -> int {
+    let budget = 2147483647
+    let used = 2147483646
+    let need = 1
+    if need > budget - used then
+        return 1
+    fi
+    if 2 <= budget - used then
+        return 2
+    fi
+    if 50331648 > 50331648 - 0 then
+        return 3
+    fi
+    return 0
+}

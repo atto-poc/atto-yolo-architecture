@@ -1,0 +1,14 @@
+// Phase 0 free; 1 queued; 2 running; 3 cancelling (still owns buffers).
+// Pure transition predicates, NOT an implemented actor or GPU fence.
+fnc can_dispatch_frame(int phase, int generation, int ticket) -> bool {
+    return phase eq 1 and generation > 0 and generation eq ticket
+}
+fnc can_complete_frame(int phase, int generation, int ticket) -> bool {
+    return phase eq 2 and generation > 0 and generation eq ticket
+}
+fnc can_ack_cancel(int phase, int generation, int ticket) -> bool {
+    return phase eq 3 and generation > 0 and generation eq ticket
+}
+fnc can_cancel_frame(int phase, int generation, int ticket) -> bool {
+    return (phase eq 1 or phase eq 2) and generation > 0 and generation eq ticket
+}
