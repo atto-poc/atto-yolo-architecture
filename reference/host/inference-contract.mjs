@@ -1,3 +1,4 @@
+import {requireOutputView,readOutputShape} from './output.mjs';
 import {requireOwnedView,isCancelled} from './input.mjs';
 import {decodeRaw} from './raw-yolo.mjs';
 // Explicit decoded-detection model ABI; not a raw Ultralytics head decoder.
@@ -9,10 +10,11 @@ export function validateProfile(p){
  return Object.freeze({width,height,maxRows,classes,inputName,outputName,sha256,format,maxAnchors,confidence});
 }
 export function decodeRows(data,rows,p){
- if(!(data instanceof Float32Array)||!Number.isInteger(rows)||rows<0||rows>p.maxRows||data.length!==6*rows)throw RangeError("output extent");
+ if(!Number.isInteger(rows)||rows<0||rows>1024||rows>p.maxRows)throw RangeError("output extent");
+ requireOutputView(data,6*rows);
  const boxes=[];
  for(let i=0;i<rows;i++){
- const [x1,y1,x2,y2,score,cls]=data.subarray(6*i,6*i+6);
+ const o=6*i,x1=data[o],y1=data[o+1],x2=data[o+2],y2=data[o+3],score=data[o+4],cls=data[o+5];
  if(![x1,y1,x2,y2,score,cls].every(Number.isFinite)||![x1,y1,x2,y2,cls].every(Number.isInteger)||x1<0||y1<0||x2>p.width||y2>p.height||x1>=x2||y1>=y2||score<0||score>1||cls<0||cls>=p.classes)throw RangeError("invalid model row");
  boxes.push({x1,y1,x2,y2,score:Math.round(score*1000000),cls});
  }
@@ -37,10 +39,10 @@ export function makeAdapter(session,Tensor,profile,nms){
  const outputs=await session.run(feeds,[p.outputName]);
  if(isCancelled(signal))throw Error("cancelled");
  const out=outputs?.[p.outputName];
- if(!out||out.type!=="float32"||!Array.isArray(out.dims))throw RangeError("output signature");
+ if(!out||out.type!=="float32")throw RangeError("output signature");
  let boxes;
  if(p.format==="raw-cxcywh-v1")boxes=decodeRaw(out.data,out.dims,p);
- else {if(out.dims.length!==2||out.dims[1]!==6)throw RangeError("output signature");boxes=decodeRows(out.data,out.dims[0],p);}
+ else {const dims=readOutputShape(out.dims,2);if(dims[1]!==6)throw RangeError("output signature");boxes=decodeRows(out.data,dims[0],p);}
  if(boxes.length>p.maxRows)throw RangeError("profile candidate cap");
  return nms(boxes,threshold).map(i=>Object.freeze({...boxes[i]}));
  }finally{busy=false;}

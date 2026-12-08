@@ -22,3 +22,4 @@ jobs:
           node verification/inference-refinement.test.mjs
           node verification/nms-boundary.test.mjs
           node verification/input-boundary.test.mjs
+          node verification/output-boundary.test.mjs
