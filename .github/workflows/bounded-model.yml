@@ -20,3 +20,4 @@ jobs:
           node verification/neck-ops.mjs
           node verification/integrated-graph.mjs
           node verification/checked-input.mjs
+          node verification/nms-edge-grid.mjs
