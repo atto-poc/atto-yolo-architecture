@@ -1,0 +1,31 @@
+// Candidate scalar logical-deadline contract, not native concurrency qualification.
+fnc may_admit(int now, int deadline) -> bool {
+    return deadline > now
+}
+fnc expire_phase(int phase, int now, int deadline) -> int {
+    if now < deadline then
+        return phase
+    fi
+    if phase eq 1 then
+        return 0
+    fi
+    if phase eq 2 then
+        return 3
+    fi
+    return phase
+}
+fnc main() -> int {
+    if may_admit(10, 10) or may_admit(10, 9) then
+        return 1
+    fi
+    if !may_admit(10, 11) then
+        return 2
+    fi
+    if expire_phase(1, 10, 11) neq 1 or expire_phase(1, 11, 11) neq 0 then
+        return 3
+    fi
+    if expire_phase(2, 11, 11) neq 3 or expire_phase(4, 11, 11) neq 4 then
+        return 4
+    fi
+    return 0
+}
