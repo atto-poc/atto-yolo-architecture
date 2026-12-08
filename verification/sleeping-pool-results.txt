@@ -1,0 +1,4 @@
+Clang 17 ASan/UBSan and GCC 14.2 TSan: each drain=128 abort_expiry=128 admission_race=128 threads=640 PASS.
+Mutation controls compiled; no_wrapper_notify, no_settle_notify, no_abort_exit each detected by timeout (124); correct implementation passes within suite timeout.
+Z3 4.13.3.0: unsat unsat unsat unsat unsat sat (expected). Abstract predicate and notification assumption; no full weak-memory/liveness proof.
+Atto scalar guest is uncompiled.
