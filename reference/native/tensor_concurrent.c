@@ -44,3 +44,21 @@ int ct_copy(concurrent_tensor*d,to_ticket dk,unsigned dst,concurrent_tensor*s,to
  if(ok)for(unsigned i=0;i<n;i++)d->core.data[dst+i]=s->core.data[src+i];
  unlock(b);unlock(a);return ok;
 }
+int ct_conv3(concurrent_tensor*d,to_ticket dk,concurrent_tensor*s,to_ticket sk,ct_kernel3 k,int bias){
+ if(!d||!s||d==s||d->core.owner==s->core.owner||bias< -1000000||bias>1000000)return 0;
+ concurrent_tensor*a=d->core.owner<s->core.owner?d:s;
+ concurrent_tensor*b=a==d?s:d;
+ lock(a);lock(b);
+ tensor_owner *dst=&d->core,*src=&s->core;
+ int ok=writer(dst,dk)&&reader(src,sk)&&src->length&&dst->c==src->c&&dst->h==src->h&&dst->w==src->w;
+ if(ok)for(unsigned c=0;c<src->c;c++)for(unsigned y=0;y<src->h;y++)for(unsigned x=0;x<src->w;x++){
+  int sum=bias;
+  for(int ky=0;ky<3;ky++)for(int kx=0;kx<3;kx++){
+   int iy=(int)y+ky-1,ix=(int)x+kx-1;
+   if(iy>=0&&iy<(int)src->h&&ix>=0&&ix<(int)src->w)
+    sum+=(int)src->data[(c*src->h+(unsigned)iy)*src->w+(unsigned)ix]*(int)k.weight[ky*3+kx];
+  }
+  dst->data[(c*src->h+y)*src->w+x]=(int8_t)(sum< -128?-128:sum>127?127:sum);
+ }
+ unlock(b);unlock(a);return ok;
+}

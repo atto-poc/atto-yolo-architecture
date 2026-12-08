@@ -20,3 +20,5 @@ jobs:
           CC=gcc SANITIZERS=thread sh verification/run-tensor-concurrent.sh
           sh verification/run-tensor-bulk.sh
           CC=gcc SANITIZERS=thread sh verification/run-tensor-bulk.sh
+          sh verification/run-tensor-conv.sh
+          CC=gcc SANITIZERS=thread sh verification/run-tensor-conv.sh

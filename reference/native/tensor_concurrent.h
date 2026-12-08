@@ -24,4 +24,9 @@ int ct_drained(concurrent_tensor*);
 int ct_fill(concurrent_tensor*,to_ticket,unsigned,unsigned,int);
 int ct_move(concurrent_tensor*,to_ticket,unsigned,unsigned,unsigned);
 int ct_copy(concurrent_tensor*,to_ticket,unsigned,concurrent_tensor*,to_ticket,unsigned,unsigned);
+/* Depthwise 3x3 correlation, stride 1, zero padding, signed int8 saturation.
+ * Same shape, distinct owners; kernel passed by value, bias in +/-1000000.
+ * Source is read-authorized, destination write-authorized. No in-place use. */
+typedef struct { int8_t weight[9]; } ct_kernel3;
+int ct_conv3(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket,ct_kernel3,int);
 #endif
