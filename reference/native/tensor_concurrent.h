@@ -17,4 +17,11 @@ int ct_write(concurrent_tensor*,to_ticket,unsigned,unsigned,unsigned,int);
 int ct_close(concurrent_tensor*);
 /* Informational only: does not authorize object destruction. */
 int ct_drained(concurrent_tensor*);
+/* Flat NCHW spans. Zero-length operations still require live leases and
+ * offsets <= visible length. Existing leases remain usable after close.
+ * Cross-owner copy requires distinct objects and distinct immutable owner IDs.
+ * Every bulk operation validates all arguments before modifying any cell. */
+int ct_fill(concurrent_tensor*,to_ticket,unsigned,unsigned,int);
+int ct_move(concurrent_tensor*,to_ticket,unsigned,unsigned,unsigned);
+int ct_copy(concurrent_tensor*,to_ticket,unsigned,concurrent_tensor*,to_ticket,unsigned,unsigned);
 #endif

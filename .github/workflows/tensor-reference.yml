@@ -18,3 +18,5 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           sh verification/run-tensor-concurrent.sh
           CC=gcc SANITIZERS=thread sh verification/run-tensor-concurrent.sh
+          sh verification/run-tensor-bulk.sh
+          CC=gcc SANITIZERS=thread sh verification/run-tensor-bulk.sh
