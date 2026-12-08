@@ -17,3 +17,4 @@ jobs:
           node verification/reference-differential.mjs
           node verification/preprocess-differential.mjs
           node verification/inference-contract.mjs
+          node verification/raw-yolo-differential.mjs

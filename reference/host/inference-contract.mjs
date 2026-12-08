@@ -1,9 +1,11 @@
+import {decodeRaw} from './raw-yolo.mjs';
 // Explicit decoded-detection model ABI; not a raw Ultralytics head decoder.
 export function validateProfile(p){
  if(!p||typeof p!=="object")throw RangeError("profile");
- const {width,height,maxRows,classes,inputName,outputName,sha256}=p;
+ const {width,height,maxRows,classes,inputName,outputName,sha256,format='decoded',maxAnchors,confidence}=p;
+ if(!['decoded','raw-cxcywh-v1'].includes(format)||format==='raw-cxcywh-v1'&&(!Number.isInteger(maxAnchors)||maxAnchors<1||maxAnchors>16384||!Number.isInteger(confidence)||confidence<0||confidence>1000000||classes>256))throw RangeError('output profile');
  if(![width,height].every(x=>Number.isInteger(x)&&x>=1&&x<=2048)||!Number.isInteger(maxRows)||maxRows<1||maxRows>1024||!Number.isInteger(classes)||classes<1||classes>65536||typeof inputName!=="string"||!inputName||typeof outputName!=="string"||!outputName||inputName===outputName||typeof sha256!=="string"||!/^[a-f0-9]{64}$/.test(sha256))throw RangeError("profile");
- return Object.freeze({width,height,maxRows,classes,inputName,outputName,sha256});
+ return Object.freeze({width,height,maxRows,classes,inputName,outputName,sha256,format,maxAnchors,confidence});
 }
 export function decodeRows(data,rows,p){
  if(!(data instanceof Float32Array)||!Number.isInteger(rows)||rows<0||rows>p.maxRows||data.length!==6*rows)throw RangeError("output extent");
@@ -33,8 +35,11 @@ export function makeAdapter(session,Tensor,profile,nms){
  const outputs=await session.run(feeds,[p.outputName]);
  if(signal?.aborted)throw Error("cancelled");
  const out=outputs?.[p.outputName];
- if(!out||out.type!=="float32"||!Array.isArray(out.dims)||out.dims.length!==2||out.dims[1]!==6)throw RangeError("output signature");
- const boxes=decodeRows(out.data,out.dims[0],p);
+ if(!out||out.type!=="float32"||!Array.isArray(out.dims))throw RangeError("output signature");
+ let boxes;
+ if(p.format==="raw-cxcywh-v1")boxes=decodeRaw(out.data,out.dims,p);
+ else {if(out.dims.length!==2||out.dims[1]!==6)throw RangeError("output signature");boxes=decodeRows(out.data,out.dims[0],p);}
+ if(boxes.length>p.maxRows)throw RangeError("profile candidate cap");
  return nms(boxes,threshold).map(i=>Object.freeze({...boxes[i]}));
  }finally{busy=false;}
  },
