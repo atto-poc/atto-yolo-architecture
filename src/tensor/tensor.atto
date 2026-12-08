@@ -1,4 +1,11 @@
-// Draft scalar shape contract. Positive dimensions only; cap elements before allocation.
+// Bounded image profile v1: one RGB frame, 1..2048 pixels per axis.
 fnc valid_shape(int n, int c, int h, int w) -> bool {
-    return n > 0 and c > 0 and h > 0 and w > 0
+    return n eq 1 and c eq 3 and h > 0 and h <= 2048 and w > 0 and w <= 2048
+}
+// NCHW float32 bytes; reject invalid dimensions before multiplication.
+fnc rgb_tensor_bytes(int h, int w) -> int {
+    if h <= 0 or h > 2048 or w <= 0 or w > 2048 then
+        return -1
+    fi
+    return h * w * 12
 }

@@ -1,3 +1,2 @@
 # Conformance
-
-Run identical fixtures on LLVM, Cranelift, Forge, Java, .NET, Rust, WASM and Mini as available. Report unsupported separately from pass. Pending.
+Portable profile v1: RGB NCHW batch=1, dimensions 1..2048; invalid offset/byte count returns -1; strict integer-pixel same-class NMS; worker admission capacity 1..64. Run identical positive and negative guests on Java, Rust, LLVM, .NET, Cranelift, WASM, JS, Forge and Wasmtime. Pin compiler and guest SHAs, toolchain and mode; record actual execution separately from the host model. All nine are currently NOT_EXECUTED for this profile.

@@ -1,4 +1,10 @@
-// NCHW contiguous layout. Caller must validate dimensions, bounds and checked products.
+// Bounded RGB NCHW v1. Invalid shape/index returns -1 before arithmetic.
 fnc nchw_offset(int n, int c, int y, int x, int channels, int height, int width) -> int {
-    return ((n * channels + c) * height + y) * width + x
+    if n neq 0 or channels neq 3 or height <= 0 or height > 2048 or width <= 0 or width > 2048 then
+        return -1
+    fi
+    if c < 0 or c >= 3 or y < 0 or y >= height or x < 0 or x >= width then
+        return -1
+    fi
+    return (c * height + y) * width + x
 }
