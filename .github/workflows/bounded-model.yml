@@ -20,3 +20,4 @@ jobs:
           node verification/raw-yolo-differential.mjs
           node verification/model-coordinate.test.mjs
           node verification/inference-refinement.test.mjs
+          node verification/nms-boundary.test.mjs
