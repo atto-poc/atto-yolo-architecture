@@ -39,3 +39,50 @@ function verify() {
  return {shape,index,states,transitions,box,controls};
 }
 console.log(JSON.stringify(verify()));
+
+// Finite-state ticket lifecycle oracle, not actual actor execution.
+function verifyTickets(){
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ let states=0,transitions=0,rejected=0,stale=0,cancelFences=0,controls=0;
+ // phase: 0 empty, 1 queued, 2 running, 3 cancellation requested.
+ // Generation exhaustion retires the slot rather than wrapping.
+ const maxGen=3;
+ const apply=(s,slot,gen,op,workers)=>{
+  const [phase,g]=s[slot], busy=s.filter(([p])=>p>=2).length;
+  let next=null;
+  if(op==="admit"&&phase===0&&g<maxGen&&gen===g+1)next=[1,gen];
+  if(op==="dispatch"&&phase===1&&g===gen&&busy<workers)next=[2,g];
+  if(op==="cancel"&&g===gen){if(phase===1)next=[0,g];if(phase===2)next=[3,g]}
+  if(op==="finish"&&g===gen&&phase>=2)next=[0,g];
+  if(!next)return s;
+  return s.map((v,i)=>i===slot?next:v);
+ };
+ for(let cap=1;cap<=3;cap++)for(let workers=1;workers<=cap;workers++){
+  const start=Array.from({length:cap},()=>[0,0]), key=s=>JSON.stringify(s);
+  const seen=new Set([key(start)]),q=[start];
+  for(let n=0;n<q.length;n++){
+   const s=q[n];states++;
+   for(let i=0;i<cap;i++)for(let g=0;g<=maxGen+1;g++)for(const op of ["admit","dispatch","cancel","finish"]){
+    const t=apply(s,i,g,op,workers),[p,old]=s[i],[np,ng]=t[i];transitions++;
+    check(t.length===cap&&t.filter(([p])=>p>=2).length<=workers,"worker bound");
+    check(t.every(([p,g])=>p>=0&&p<=3&&g>=0&&g<=maxGen&&(p===0||g>0)),"slot invariant");
+    check(t.every((v,j)=>j===i||v===s[j]),"foreign slot mutation");
+    check(ng>=old&&ng<=old+1,"generation monotonicity");
+    if(t===s){rejected++;check(key(t)===key(s),"rejection atomicity")}
+    if(op!=="admit"&&g!==old){stale++;check(t===s,"stale ticket accepted")}
+    if(p===3&&op!=="finish"){cancelFences++;check(t===s,"cancelled in-flight slot reclaimed")}
+    if(p===2&&op==="cancel"&&g===old)check(np===3&&ng===old,"cancel lost worker fence");
+    if(p===0&&old===maxGen)check(t===s,"generation wrapped");
+    if(np===0&&p>=2)check(op==="finish"&&g===old,"premature release");
+    const k=key(t);if(!seen.has(k)){seen.add(k);q.push(t)}
+   }
+  }
+ }
+ const live=[[2,2]],pending=apply(live,0,2,"cancel",1);
+ check(apply(live,0,1,"finish",1)===live,"stale completion control");controls++;
+ check(apply(pending,0,3,"admit",1)===pending,"early reuse control");controls++;
+ check(apply([[0,3]],0,4,"admit",1)[0][0]===0,"exhaustion control");controls++;
+ check(apply(pending,0,2,"finish",1)[0][0]===0,"terminal release control");controls++;
+ return {states,transitions,rejected,stale,cancelFences,controls};
+}
+console.log(JSON.stringify({ticketLifecycle:verifyTickets()}));
