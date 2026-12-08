@@ -29,4 +29,9 @@ int ct_copy(concurrent_tensor*,to_ticket,unsigned,concurrent_tensor*,to_ticket,u
  * Source is read-authorized, destination write-authorized. No in-place use. */
 typedef struct { int8_t weight[9]; } ct_kernel3;
 int ct_conv3(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket,ct_kernel3,int);
+/* Pointwise channel mixing, OI weights, per-output bias, int8 saturation.
+ * Same spatial shape, distinct owners, up to 16 input/output channels.
+ * Parameters passed by value; inactive weights/biases ignored. */
+typedef struct { int8_t weight[16][16]; int32_t bias[16]; } ct_pointwise;
+int ct_conv1(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket,ct_pointwise);
 #endif

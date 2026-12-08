@@ -62,3 +62,21 @@ int ct_conv3(concurrent_tensor*d,to_ticket dk,concurrent_tensor*s,to_ticket sk,c
  }
  unlock(b);unlock(a);return ok;
 }
+int ct_conv1(concurrent_tensor*d,to_ticket dk,concurrent_tensor*s,to_ticket sk,ct_pointwise k){
+ if(!d||!s||d==s||d->core.owner==s->core.owner)return 0;
+ concurrent_tensor*a=d->core.owner<s->core.owner?d:s;
+ concurrent_tensor*b=a==d?s:d;
+ lock(a);lock(b);
+ tensor_owner *dst=&d->core,*src=&s->core;
+ int ok=writer(dst,dk)&&reader(src,sk)&&src->length&&dst->length&&dst->h==src->h&&dst->w==src->w;
+ if(ok)for(unsigned o=0;o<dst->c;o++)if(k.bias[o]< -1000000||k.bias[o]>1000000)ok=0;
+ if(ok){
+  unsigned plane=src->h*src->w;
+  for(unsigned o=0;o<dst->c;o++)for(unsigned p=0;p<plane;p++){
+   int32_t sum=k.bias[o];
+   for(unsigned i=0;i<src->c;i++)sum+=(int32_t)src->data[i*plane+p]*k.weight[o][i];
+   dst->data[o*plane+p]=(int8_t)(sum< -128?-128:sum>127?127:sum);
+  }
+ }
+ unlock(b);unlock(a);return ok;
+}
