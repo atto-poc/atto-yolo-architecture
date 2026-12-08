@@ -15,3 +15,4 @@ jobs:
           node verification/bounded-model.mjs
           node verification/frame-lifecycle.mjs
           node verification/reference-differential.mjs
+          node verification/preprocess-differential.mjs
