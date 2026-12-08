@@ -1,0 +1,3 @@
+# Input boundary
+
+Use actual typed-array brands and intrinsic extent/backing-store access. Reject shared, detached (nonzero expected length) and proxy inputs. Use the native AbortSignal getter instead of caller-controlled `aborted` properties; enter busy state before validation and release in finally. Trusted Node realm, native signal and synchronous input ownership assumptions still apply. Not zero-GC or OS isolation. Local helper test: 2048 cases, 12 controls, zero hooks. Integration call sites require their own current-head regression execution; existing trusted session/profile contract remains.

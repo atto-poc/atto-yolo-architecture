@@ -1,3 +1,4 @@
+import {requireOwnedView,isCancelled} from './input.mjs';
 import {decodeRaw} from './raw-yolo.mjs';
 // Explicit decoded-detection model ABI; not a raw Ultralytics head decoder.
 export function validateProfile(p){
@@ -24,16 +25,17 @@ export function makeAdapter(session,Tensor,profile,nms){
  return Object.freeze({
  async infer(input,threshold=50,signal){
  if(closed||busy)throw Error("adapter unavailable");
- if(!(input instanceof Float32Array)||input.length!==3*p.width*p.height||!Number.isInteger(threshold)||threshold<0||threshold>100)throw RangeError("input extent or threshold");
- if(signal?.aborted)throw Error("cancelled");
  busy=true;
  try{
+ requireOwnedView(input,3*p.width*p.height,"tensor");
+ if(!Number.isInteger(threshold)||threshold<0||threshold>100)throw RangeError("threshold");
+ if(isCancelled(signal))throw Error("cancelled");
  // Copy to prevent caller mutation while the runtime owns the input.
  const owned=new Float32Array(input);
  for(const x of owned)if(!Number.isFinite(x)||x<0||x>1)throw RangeError("input domain");
  const feeds=Object.create(null);feeds[p.inputName]=new Tensor("float32",owned,[1,3,p.height,p.width]);
  const outputs=await session.run(feeds,[p.outputName]);
- if(signal?.aborted)throw Error("cancelled");
+ if(isCancelled(signal))throw Error("cancelled");
  const out=outputs?.[p.outputName];
  if(!out||out.type!=="float32"||!Array.isArray(out.dims))throw RangeError("output signature");
  let boxes;

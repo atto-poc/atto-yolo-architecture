@@ -21,3 +21,4 @@ jobs:
           node verification/model-coordinate.test.mjs
           node verification/inference-refinement.test.mjs
           node verification/nms-boundary.test.mjs
+          node verification/input-boundary.test.mjs

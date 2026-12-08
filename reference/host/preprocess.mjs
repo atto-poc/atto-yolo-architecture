@@ -1,3 +1,4 @@
+import {requireOwnedView} from './input.mjs';
 // Bounded RGB8 -> planar float32; deterministic floor nearest-neighbor, no model-specific claim.
 export function geometry(w,h,tw,th){
  if(![w,h,tw,th].every(n=>Number.isInteger(n)&&n>=1&&n<=2048))throw RangeError("dimensions");
@@ -8,7 +9,7 @@ export function geometry(w,h,tw,th){
 }
 export function preprocess(rgb,w,h,tw,th,budget){
  const g=geometry(w,h,tw,th);
- if(!(rgb instanceof Uint8Array)||rgb.byteLength!==g.rgbBytes)throw RangeError("RGB extent");
+ requireOwnedView(rgb,g.rgbBytes,'rgb');
  if(!Number.isInteger(budget)||budget<g.rgbBytes||budget>2147483647||g.tensorBytes>budget-g.rgbBytes)throw RangeError("byte budget");
  const plane=tw*th,out=new Float32Array(3*plane);out.fill(Math.fround(114/255));
  for(let y=0;y<g.rh;y++)for(let x=0;x<g.rw;x++){
