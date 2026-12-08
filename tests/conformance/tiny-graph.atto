@@ -1,0 +1,36 @@
+// Portable integer graph fixture; candidate guest, native execution pending.
+fnc cell(int a, int b, int c, int d) -> int {
+    return a + b + c + d
+}
+fnc fused(int local, int coarse) -> int {
+    return local * 16 + coarse
+}
+fnc selected(int local) -> int {
+    if local >= 3 then
+        return 1
+    fi
+    return 0
+}
+fnc main() -> int {
+    let a = cell(1, 1, 1, 1)
+    let b = cell(1, 0, 1, 1)
+    let c = cell(0, 0, 0, 0)
+    let d = cell(1, 0, 0, 1)
+    let coarse = a + b + c + d
+    if coarse neq 9 then
+        return 1
+    fi
+    if fused(a, coarse) neq 73 or fused(b, coarse) neq 57 then
+        return 2
+    fi
+    if fused(c, coarse) neq 9 or fused(d, coarse) neq 41 then
+        return 3
+    fi
+    if selected(a) + selected(b) + selected(c) + selected(d) neq 2 then
+        return 4
+    fi
+    if 1000000 + 49 * 255 * 127 neq 2586865 then
+        return 5
+    fi
+    return 0
+}
