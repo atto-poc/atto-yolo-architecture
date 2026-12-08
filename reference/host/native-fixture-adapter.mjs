@@ -15,7 +15,7 @@ export function encodeRequest(g,input){
  for(let i=0;i<6;i++){if(!Number.isFinite(owned[i])||owned[i]<0||owned[i]>1)throw RangeError('domain');b.writeFloatLE(owned[i],16+4*i);}
  return b;
 }
-export function decodeReply(b,g){
+export function decodeReplyData(b,g){
  if(!validGeneration(g)||types.isProxy(b)||!types.isUint8Array(b)||!Buffer.isBuffer(b)||getLength.call(b)!==40||!types.isArrayBuffer(getBuffer.call(b)))throw RangeError('reply');
  // Copy from internal typed-array storage, avoiding overridden Buffer methods.
  const bytes=Buffer.from(new Uint8Array(b));
@@ -24,9 +24,13 @@ export function decodeReply(b,g){
  if(!a.every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw RangeError('reply domain');
  const [x1,y1,x2,y2,score,cls]=a;
  if(![x1,y1,x2,y2,cls].every(Number.isInteger)||x1>=x2||y1>=y2||cls!==0)throw RangeError('fixture detection');
+ return new Float32Array(a);
+}
+export function decodeReply(b,g){
+ const [x1,y1,x2,y2,score,cls]=decodeReplyData(b,g);
  return [{x1,y1,x2,y2,score:Math.round(score*1e6),cls}];
 }
-export function createNativeFixtureAdapter({python='/usr/bin/python3',allowKnownDiagnostics=false,onReceipt=()=>{}}={}){
+export function createNativeFixtureTransport({python='/usr/bin/python3',allowKnownDiagnostics=false,onReceipt=()=>{}}={}){
  let generation=0;
  return async function run(input,signal){
   if(signal?.aborted)throw Error('cancelled');
@@ -43,6 +47,11 @@ export function createNativeFixtureAdapter({python='/usr/bin/python3',allowKnown
    p.stdin.end(b);
   });
   if(signal?.aborted)throw Error('cancelled');
-  const boxes=decodeReply(result.bytes,g);onReceipt(JSON.parse(result.receipt));return boxes;
+  const data=decodeReplyData(result.bytes,g);onReceipt(JSON.parse(result.receipt));return data;
  };
+}
+
+export function createNativeFixtureAdapter(options){
+ const transport=createNativeFixtureTransport(options);
+ return async (input,signal)=>{const [x1,y1,x2,y2,score,cls]=await transport(input,signal);return [{x1,y1,x2,y2,score:Math.round(score*1e6),cls}];};
 }
