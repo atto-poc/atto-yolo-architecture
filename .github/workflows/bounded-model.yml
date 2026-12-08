@@ -17,3 +17,4 @@ jobs:
           node verification/reference-differential.mjs
           node verification/tiny-graph.mjs
           node verification/channel-conv.mjs
+          node verification/neck-ops.mjs
