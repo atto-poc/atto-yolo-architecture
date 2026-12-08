@@ -13,4 +13,5 @@ for(const x of [new Proxy(a,{get:trap}),Object.create(Uint8Array.prototype),new 
 const c=new AbortController();Object.defineProperty(c.signal,'aborted',{get:trap});assert.equal(isCancelled(c.signal),false);c.abort();assert.equal(isCancelled(c.signal),true);controls+=2;
 for(const s of [{get aborted(){return trap()}},new Proxy(c.signal,{get:trap}),true]){assert.throws(()=>isCancelled(s),RangeError);controls++;}
 assert.equal(isCancelled(undefined),false);assert.equal(isCancelled(null),false);controls+=2;
+const evil=new AbortController();const prior=Object.getOwnPropertyDescriptors(evil.signal);evil.abort();const key=Object.getOwnPropertySymbols(prior).find(k=>prior[k].value===false&&Object.getOwnPropertyDescriptor(evil.signal,k).value===true);assert.ok(key);Object.defineProperty(evil.signal,key,{get:trap});assert.throws(()=>isCancelled(evil.signal),RangeError);controls++;
 assert.equal(hooks,0);console.log(JSON.stringify({cases,controls,hooks}));
