@@ -11,8 +11,10 @@ async function verify(validateProfile,decodeRows,makeAdapter){
  const session={inputNames:["images"],outputNames:["detections"],run(feeds){started++;last=feeds.images;return new Promise(r=>{resolveRun=r})},async release(){release++}};
  const adapter=makeAdapter(session,Tensor,p,boxes=>boxes.map((_,i)=>i));const input=new Float32Array(36);
  await rejects(()=>adapter.infer(new Float32Array(35)));await rejects(()=>adapter.infer(input,101));input[0]=NaN;await rejects(()=>adapter.infer(input));input[0]=0;
- const signal={aborted:false};const job=adapter.infer(input,50,signal);input[0]=1;assert(last.data[0]===0,"ownership copy");controls++;
- await rejects(()=>adapter.infer(input));await rejects(()=>adapter.close());signal.aborted=true;resolveRun({detections:{type:"float32",dims:[1,6],data:new Float32Array([0,0,1,1,1,0])}});await rejects(()=>job);
+ await rejects(()=>adapter.infer(new Float32Array(new SharedArrayBuffer(144))));
+ let hooks=0;await rejects(()=>adapter.infer(input,50,{get aborted(){hooks++;throw Error('hook')}}));assert(hooks===0,'signal getter');
+ const controller=new AbortController();const job=adapter.infer(input,50,controller.signal);input[0]=1;assert(last.data[0]===0,"ownership copy");controls++;
+ await rejects(()=>adapter.infer(input));await rejects(()=>adapter.close());controller.abort();resolveRun({detections:{type:"float32",dims:[1,6],data:new Float32Array([0,0,1,1,1,0])}});await rejects(()=>job);
  const job2=adapter.infer(input);resolveRun({detections:{type:"float32",dims:[4,6],data:new Float32Array(24)}});await rejects(()=>job2);
  const job3=adapter.infer(input);resolveRun({detections:{type:"float32",dims:[1,6],data:new Float32Array([0,0,1,1,.5,1])}});const result=await job3;assert(result.length===1&&result[0].score===500000&&result[0].cls===1,"success");controls++;
  await adapter.close();await adapter.close();assert(release===1&&started===3,"release once");controls++;await rejects(()=>adapter.infer(input));
