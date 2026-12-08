@@ -16,3 +16,4 @@ jobs:
           node verification/frame-lifecycle.mjs
           node verification/reference-differential.mjs
           node verification/tiny-graph.mjs
+          node verification/channel-conv.mjs
