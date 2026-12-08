@@ -21,3 +21,4 @@ jobs:
           node verification/integrated-graph.mjs
           node verification/checked-input.mjs
           node verification/nms-edge-grid.mjs
+          node verification/supervisor-buffer-isolation.mjs
