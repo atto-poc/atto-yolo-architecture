@@ -20,9 +20,9 @@ jobs:
             z3 -smt2 "verification/$suite.smt2" > /tmp/vision-actual
             printf '%s\n' "$@" > /tmp/vision-expected
             diff -u /tmp/vision-expected /tmp/vision-actual
-            printf 'PROOF_PASS suite=%s checks=%s\n' "$suite" "$#"
+            printf 'PROOF_PASS suite=%s transcript_lines=%s\n' "$suite" "$#"
           }
-          prove rgb-layout unsat unsat unsat sat
+          prove rgb-layout 'offset-in-bounds: expect unsat' unsat 'byte-size-in-i32: expect unsat' unsat 'four-byte-access-within-allocation: expect unsat' unsat 'mutant missing channel stride: expect sat' sat
           prove input-transport unsat sat unsat unsat sat unsat unsat unsat sat sat
           prove nms-output unsat sat unsat unsat sat unsat unsat sat unsat unsat sat unsat
           prove pipeline-vjp unsat unsat sat unsat unsat sat unsat unsat unsat unsat sat unsat sat unsat unsat unsat unsat sat
