@@ -1,0 +1,42 @@
+name: Python-free native fixture integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify Python-free tree and experimental runtime bytes
+        run: |
+          set -euo pipefail
+          test -z "$(git ls-files '*.py' '*.pyc' 'requirements*.txt' 'pyproject.toml' 'Pipfile' 'reference/python/*')"
+          curl --fail --location --proto '=https' --max-time 120 --output "$RUNNER_TEMP/ort.tgz" https://github.com/microsoft/onnxruntime/releases/download/v1.21.0/onnxruntime-linux-x64-1.21.0.tgz
+          echo "7485c7e7aac6501b27e353dcbe068e45c61ab51fbaf598d13970dfae669d20bf  $RUNNER_TEMP/ort.tgz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/ort"
+          tar -xzf "$RUNNER_TEMP/ort.tgz" --strip-components=1 -C "$RUNNER_TEMP/ort"
+      - name: Build exact fixed model and typed worker/controller
+        run: |
+          set -euo pipefail
+          node verification/generate-fixture-header.mjs "$RUNNER_TEMP/fixture-model.h"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -I "$RUNNER_TEMP/ort/include" -I "$RUNNER_TEMP" verification/fixture-worker.c -L "$RUNNER_TEMP/ort/lib" -Wl,-rpath,"$RUNNER_TEMP/ort/lib" -lonnxruntime -o "$RUNNER_TEMP/fixture-worker"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all verification/fixture-controller.c -o "$RUNNER_TEMP/controller"
+          mkdir "$RUNNER_TEMP/controls"
+          for i in $(seq 0 7); do
+            cc -std=c11 -O2 -Wall -Wextra -Werror -DMODE="$i" verification/fixture-controller-control.c -o "$RUNNER_TEMP/controls/control-$i"
+          done
+          node verification/fixture-worker.test.mjs "$RUNNER_TEMP/fixture-worker"
+          node verification/fixture-controller.test.mjs "$RUNNER_TEMP/controller" "$RUNNER_TEMP/fixture-worker" "$RUNNER_TEMP/controls"
+      - name: Execute native synthetic inference and settlement integration
+        run: |
+          set -euo pipefail
+          export ATTO_FIXTURE_CONTROLLER="$RUNNER_TEMP/controller"
+          export ATTO_FIXTURE_WORKER="$RUNNER_TEMP/fixture-worker"
+          export ATTO_FIXTURE_DIAGNOSTIC_CONTROL="$RUNNER_TEMP/controls/control-2"
+          node verification/test-worker.mjs
+          node verification/native-pipeline.test.mjs
+          node verification/transport-capacity.test.mjs
+          git diff --exit-code HEAD
