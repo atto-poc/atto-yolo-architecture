@@ -1,0 +1,3 @@
+# Bounded straight-line component qualification
+
+The exact conditional graph remains a separate required test. The arithmetic specialization uses binary input pixels and local count 0..4; `selected=(local+1)/4` is equivalent to threshold >=3 only on that domain. Three UNSAT obligations and one SAT mutation witness validate the abstract formula and fusion bounds; not a compiler proof. Native corpus checks 16 binary cells, five thresholds and 75 admitted fusion pairs, plus three compiled mutations. Two observations per case; Rust development and strict AOT, LLVM/Cranelift native linked observers at -O0/-O2. Compiler rejection is not qualification. No general comparison support or full graph claim.
