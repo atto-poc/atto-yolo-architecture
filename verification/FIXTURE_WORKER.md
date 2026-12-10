@@ -1,0 +1,5 @@
+# Official-header experimental fixture worker
+
+Candidate replacement for legacy slot-based Python ONNX worker. Fixed digest-checked model, typed official OrtApi v21, version 1.21.0 required. Exact 40-byte wire helper, bounded finite binary32 input/output, generation preserved and output shape [1,6]. Uses real ONNX Runtime Reshape, not an emulation or trained model. Direct test runs eight bit-preserving frames and ten malformed-frame rejections; strict stderr rejection remains enabled. The direct worker test is not a controller, containment guarantee or production admission. The legacy Python transport is not removed until equivalent bounded supervision and integration are independently qualified.
+
+Build using official release headers and library and a generated model header: `node verification/generate-fixture-header.mjs /tmp/fixture-model.h`, then compile `verification/fixture-worker.c` with the header and library directories. CI records the official asset SHA-256 and exact version; release metadata lacks an upstream SHA-256 pin, so this remains experimental only.
