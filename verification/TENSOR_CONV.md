@@ -1,0 +1,3 @@
+# Owned depthwise 3x3 correlation
+
+Same shape, zero padding, signed int8 inputs and weights, bias +/-1000000, saturated output. Distinct immutable owner IDs and valid nonoverlapping objects; acquire locks in owner-ID order and validate both leases/shape before writing. No in-place convolution, heap allocation in kernel, GPU fence, fairness, native Atto compilation or full C11 refinement proof. ASan/UBSan and TSan each executed 898 cases, 163760 scatter-oracle cells, 128 opposing races (256 threads), 4096 race-result cells and 7 rejection controls. Three compiled mutants rejected; previous bulk regression passed. Z3 six UNSAT and two expected SAT. Mutation runner and local receipts retained in local bundle.
