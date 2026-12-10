@@ -48,3 +48,14 @@ jobs:
           z3 -smt2 verification/vision-core.smt2 | tee vision-core-actual.txt
           printf '%s\n' unsat sat unsat unsat sat unsat unsat unsat unsat sat unsat unsat unsat unsat sat > vision-core-expected.txt
           diff -u vision-core-expected.txt vision-core-actual.txt
+      - name: Verify native fixture wire codec and abstract bit-level contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          for opt in -O0 -O2; do
+            cc -std=c11 -Wall -Wextra -Werror "$opt" -fsanitize=undefined -fno-sanitize-recover=all -DFIXTURE_WIRE_TEST verification/fixture-wire.c -o /tmp/fixture-wire
+            /tmp/fixture-wire
+          done
+          z3 -smt2 verification/fixture-wire.smt2 > /tmp/fixture-wire.actual
+          printf '%s\n' unsat sat sat unsat sat unsat > /tmp/fixture-wire.expected
+          diff -u /tmp/fixture-wire.expected /tmp/fixture-wire.actual
