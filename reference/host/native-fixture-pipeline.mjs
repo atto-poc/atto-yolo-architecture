@@ -1,7 +1,7 @@
 import {createVisionPipeline} from './pipeline.mjs';
 import {createNativeFixtureTransport} from './native-fixture-adapter.mjs';
 // This is a fixed synthetic graph identity, not arbitrary model loading.
-// The Python worker independently verifies the same digest before execution.
+// The native fixture header generator independently verifies the same digest.
 export const fixtureProfile=Object.freeze({width:2,height:1,maxRows:1,classes:1,inputName:'images',outputName:'detections',sha256:'c38b1af101681cd780b06debeac95aaa8db8ae86c00cab6fa489d7d7001ff0d9'});
 class FixtureTensor {
  constructor(type,data,dims){this.type=type;this.data=data;this.dims=dims;}
@@ -10,8 +10,8 @@ class FixtureTensor {
 // is exposed. Each successful transport returns the actual wire Float32 values,
 // never reconstructed from quantized detections. Pipeline holds its busy fence
 // until the subprocess settles, even when the caller cancels.
-export function createNativeFixturePipeline({byteBudget,limit=256,allowKnownDiagnostics=false,onReceipt=()=>{}}){
- const transport=createNativeFixtureTransport({allowKnownDiagnostics,onReceipt});
+export function createNativeFixturePipeline({byteBudget,limit=256,controller,worker,allowKnownDiagnostics=false,onReceipt=()=>{}}){
+ const transport=createNativeFixtureTransport({controller,worker,allowKnownDiagnostics,onReceipt});
  let closed=false;
  const session={inputNames:['images'],outputNames:['detections'],async run(feeds,names){
   if(closed)throw Error('session closed');

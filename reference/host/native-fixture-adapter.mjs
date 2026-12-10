@@ -2,8 +2,13 @@
 import {spawn} from 'node:child_process';
 import {types} from 'node:util';
 import {isCancelled} from './input.mjs';
-import {fileURLToPath} from 'node:url';
-const controller=fileURLToPath(new URL('../../verification/controller.py',import.meta.url));
+import {isAbsolute} from 'node:path';
+const emptyDigest='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+function verifyReceipt(text){
+ const r=JSON.parse(text);
+ if(!r||Object.getPrototypeOf(r)!==Object.prototype||Object.keys(r).length!==5||r.returncode!==0||r.timeout!==false||r.stderr_bytes!==0||r.duplicate_schema_lines!==0||r.stderr_sha256!==emptyDigest)throw Error('controller receipt');
+ return Object.freeze(r);
+}
 const cap=4096;
 const typedArrayPrototype=Object.getPrototypeOf(Uint8Array.prototype);
 const getLength=Object.getOwnPropertyDescriptor(typedArrayPrototype,'length').get;
@@ -31,8 +36,8 @@ export function decodeReply(b,g){
  const [x1,y1,x2,y2,score,cls]=decodeReplyData(b,g);
  return [{x1,y1,x2,y2,score:Math.round(score*1e6),cls}];
 }
-export function createNativeFixtureTransport({python='/usr/bin/python3',allowKnownDiagnostics=false,onReceipt=()=>{},maxInFlight=1}={}){
- if(!Number.isInteger(maxInFlight)||maxInFlight<1||maxInFlight>64||typeof onReceipt!=='function'||typeof allowKnownDiagnostics!=='boolean')throw RangeError('transport configuration');
+export function createNativeFixtureTransport({controller=process.env.ATTO_FIXTURE_CONTROLLER,worker=process.env.ATTO_FIXTURE_WORKER,allowKnownDiagnostics=false,onReceipt=()=>{},maxInFlight=1}={}){
+ if(!Number.isInteger(maxInFlight)||maxInFlight<1||maxInFlight>64||typeof onReceipt!=='function'||allowKnownDiagnostics!==false||typeof controller!=='string'||!isAbsolute(controller)||typeof worker!=='string'||!isAbsolute(worker))throw RangeError('transport configuration');
  let generation=0,active=0;
  return async function run(input,signal){
   if(active>=maxInFlight)throw Error('transport capacity');
@@ -42,7 +47,7 @@ export function createNativeFixtureTransport({python='/usr/bin/python3',allowKno
   active++;
   try{
   const result=await new Promise((resolve,reject)=>{
-   const p=spawn(python,[controller,...(allowKnownDiagnostics?['--allow-known-diagnostics']:[])],{stdio:['pipe','pipe','pipe'],env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'}});
+   const p=spawn(controller,[worker],{stdio:['pipe','pipe','pipe'],env:{PATH:'/usr/bin:/bin',LANG:'C.UTF-8'}});
    let stdout=[],stderr=[],outBytes=0,errBytes=0,overflow=false,error=null;
    p.on('error',e=>{error=e;});p.stdin.on('error',e=>{error=e;});
    p.stdout.on('data',v=>{outBytes+=v.length;if(outBytes<=40)stdout.push(v);else overflow=true;});
@@ -52,7 +57,7 @@ export function createNativeFixtureTransport({python='/usr/bin/python3',allowKno
    p.stdin.end(b);
   });
   if(isCancelled(signal))throw Error('cancelled');
-  const data=decodeReplyData(result.bytes,g);onReceipt(JSON.parse(result.receipt));
+  const data=decodeReplyData(result.bytes,g);onReceipt(verifyReceipt(result.receipt));
   if(isCancelled(signal))throw Error('cancelled');
   return data;
   }finally{active--;}
