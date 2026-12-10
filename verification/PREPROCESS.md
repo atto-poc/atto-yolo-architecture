@@ -1,0 +1,7 @@
+# Bounded preprocessing profile v1
+
+The host reference accepts exact-length RGB8 input, dimensions 1..2048, computes a deterministic floor-fit letterbox with minimum resized axis 1, and emits planar float32 RGB normalized by 255. Pad 114; odd surplus pixels go right/bottom. Nearest-neighbor uses floor(x*source/resized). This is a declared PoC profile, not equivalence to any pretrained model's interpolation or preprocessing. No EXIF/color conversion, image codec, camera or trained inference.
+
+Resource argument: all dimension products <= 4,194,304; resize source coordinate has numerator < 4,194,304 and quotient strictly below source extent. Each padded coordinate lies inside its target axis. NCHW offset < 3*target_width*target_height. Source bytes <= 12,582,912, destination bytes <= 50,331,648, their sum <= 62,914,560. Budget is checked before allocation via subtraction, not overflowing addition. Host output allocation may throw, and JS allocator/GC overhead is outside the logical byte bound. Input is already caller-owned; this function cannot enforce preallocation admission for it. Real actor integration must reserve raw and normalized storage before ingestion and use owned buffers. Model provenance must explicitly select matching interpolation and normalization.
+
+Run node verification/preprocess-differential.mjs. BigInt oracle covers boundary geometry and every channel/pixel in the small exhaustive grid. Native Atto scalar helpers are draft; guest compilation pending.
