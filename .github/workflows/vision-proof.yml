@@ -1,0 +1,29 @@
+name: Abstract vision proof qualification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  solver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install standalone Z3
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends z3
+      - name: Check exact ordered outcomes, reject unknown and errors
+        run: |
+          set -euo pipefail
+          prove() {
+            local suite="$1"; shift
+            z3 -smt2 "verification/$suite.smt2" > /tmp/vision-actual
+            printf '%s\n' "$@" > /tmp/vision-expected
+            diff -u /tmp/vision-expected /tmp/vision-actual
+            printf 'PROOF_PASS suite=%s transcript_lines=%s\n' "$suite" "$#"
+          }
+          prove rgb-layout 'offset-in-bounds: expect unsat' unsat 'byte-size-in-i32: expect unsat' unsat 'four-byte-access-within-allocation: expect unsat' unsat 'mutant missing channel stride: expect sat' sat
+          prove input-transport unsat sat unsat unsat sat unsat unsat unsat sat sat
+          prove nms-output unsat sat unsat unsat sat unsat unsat sat unsat unsat sat unsat
+          prove pipeline-vjp unsat unsat sat unsat unsat sat unsat unsat unsat unsat sat unsat sat unsat unsat unsat unsat sat
+          prove vision-core unsat sat unsat unsat sat unsat unsat unsat unsat sat unsat unsat unsat unsat sat
