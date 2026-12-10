@@ -1,0 +1,3 @@
+# Java / Truffle bounded binary component qualification
+
+Uses the existing exact `binary-components.atto` source and independent host expectations. A JUnit test executes the actual linked guest via `LinkedProgramRunner.runWithExitStatus`, `IsolatePolicy.developer()` and `ExecutionProfile.serverJit()`. It checks 107 ordinary bounded outputs and three distinguishing compiled mutants, single-unit closure and empty diagnostics. Exit-status observations are only 0..255. The harness is copied to the pinned public Java compiler checkout for a test-only build; no compiler implementation is changed. This is Truffle JVM execution, not Java Native Image AOT or full tensor/conditional parity. CI pending.
