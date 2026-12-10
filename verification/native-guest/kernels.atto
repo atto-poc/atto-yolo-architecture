@@ -1,0 +1,5 @@
+// Fixed 2x2, one-channel input; two signed convolution filters and a packed head.
+// Admitted pixel values are 0, 1, 2. No heap, FFI, model weights or runtime dispatch.
+fnc conv_a(int a, int b, int c, int d): int { return a + 2*b + 3*c + 4*d; }
+fnc conv_b(int a, int b, int c, int d): int { return 4 + a - b + c - d; }
+fnc head(int a, int b, int c, int d): int { return 9*conv_a(a,b,c,d) + conv_b(a,b,c,d); }
