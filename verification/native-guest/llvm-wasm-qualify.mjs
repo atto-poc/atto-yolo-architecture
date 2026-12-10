@@ -13,6 +13,8 @@ const kernels=['conv_a','conv_b','head'];
 const mutations=[['3*c + 4*d','4*c + 3*d'],['4 + a - b + c - d','4 + a + b + c - d'],['9*conv_a','8*conv_a']];
 const hits=[54,54,80];
 const clang=process.env.CLANG||'clang',ld=process.env.WASM_LD||'wasm-ld';
+const builtins=process.env.WASM_BUILTINS;
+if(mode==='wasm32')assert(builtins&&isAbsolute(builtins),'absolute compiler-rt Wasm builtins archive required');
 function ok(program,args) {
   const r=spawnSync(program,args,{encoding:'utf8',timeout:60000,maxBuffer:16*1024*1024});
   assert(!r.error&&!r.signal,String(r.error||r.signal));
@@ -56,7 +58,7 @@ try {
         assert.match(raw,/@main\b/);
         writeFileSync(ir,raw);
         ok(clang,['--target=wasm32-unknown-unknown','-Oz','-nostdlib','-mno-bulk-memory','-mno-reference-types','-mno-simd128','-x','ir','-c',ir,'-o',obj]);
-        ok(ld,['--no-entry','--export=main','--export-memory','--initial-memory=131072','--max-memory=131072','--gc-sections',obj,'-o',wasm]);
+        ok(ld,['--no-entry','--export=main','--export-memory','--initial-memory=131072','--max-memory=131072','--gc-sections',obj,builtins,'-o',wasm]);
         const bytes=readFileSync(wasm);assert(bytes.length>8&&bytes.length<=16*1024*1024&&WebAssembly.validate(bytes));
         const mod=new WebAssembly.Module(bytes);
         assert.equal(WebAssembly.Module.imports(mod).length,0,'no host inference imports');
