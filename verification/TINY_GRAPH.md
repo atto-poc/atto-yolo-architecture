@@ -7,3 +7,5 @@ Integer convolution bounds: dimensions 1..64, kernel 1..7, stride 1..4, padding 
 ## Solver and guest
 
 `z3 verification/tiny-bounds.smt2` must emit unsat, unsat, unsat, sat. The last query deliberately violates the pixel bound and supplies a counterexample. The SMT obligations prove product, partial-sum (given term-count and subtotal bounds), and fused-score bounds, not actual compiler lowering. Standalone `tests/conformance/tiny-graph.atto` must return 0 on all nine pinned backends; no native receipt yet. The scalar guest is not a complete convolution or tensor execution.
+
+Canonicalized the candidate to braced typed immutable scalar syntax. `verification/native-guest/graph-fixtures.mjs` executes the exact fixture and compiled distinguishing mutations; a compiler rejection is not a pass. Full nine-backend parity remains pending.
