@@ -34,4 +34,14 @@ int ct_conv3(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket,ct_kernel
  * Parameters passed by value; inactive weights/biases ignored. */
 typedef struct { int8_t weight[16][16]; int32_t bias[16]; } ct_pointwise;
 int ct_conv1(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket,ct_pointwise);
+/* Distinct owners, same channel count. Pool drops odd edges; upsample
+ * duplicates nearest cells. Shapes must match exactly before any writes. */
+int ct_pool2(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket);
+int ct_up2(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket);
+/* Concatenate channel planes in left/right order. Three distinct owners,
+ * exact spatial shape and destination channel sum. All checks precede writes. */
+int ct_concat(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket);
+/* Requantize visible int8 cells: round ties away from zero, add zero point,
+ * saturate to int8. Distinct owners with identical shapes. */
+int ct_requant(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket,uint32_t,unsigned,int);
 #endif
