@@ -1,0 +1,3 @@
+# Binary-only cell threshold specialization
+
+For four binary pixels, the sum of all triple products minus three times the quadruple product equals the indicator of at least three active pixels. This is a domain specialization only, not a general integer comparison or division implementation. The standalone SMT model proves equivalence and bounds (two UNSAT), and exhibits both a coefficient mutant and an out-of-domain counterexample (two SAT). The native corpus executes all 16 binary cells and thresholds and 75 admitted fusion pairs, plus three compiled mutants, with two observations per case. Do not count as full graph, general condition, division, or tensor parity. Native CI pending.
