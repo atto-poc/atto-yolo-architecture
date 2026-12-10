@@ -1,0 +1,3 @@
+fnc reference_dot2(float a, float b, float c, float d) -> float {
+    return a * c + b * d
+}

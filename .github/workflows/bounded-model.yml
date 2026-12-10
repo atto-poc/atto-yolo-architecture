@@ -1,0 +1,26 @@
+name: Bounded host model
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Independent bounded verification (not Atto execution)
+        run: |
+          node verification/bounded-model.mjs
+          node verification/frame-lifecycle.mjs
+          node verification/reference-differential.mjs
+          node verification/preprocess-differential.mjs
+          node verification/inference-contract.mjs
+          node verification/raw-yolo-differential.mjs
+          node verification/model-coordinate.test.mjs
+          node verification/inference-refinement.test.mjs
+          node verification/nms-boundary.test.mjs
+          node verification/input-boundary.test.mjs
+          node verification/output-boundary.test.mjs
+          node verification/pipeline.test.mjs

@@ -1,0 +1,17 @@
+// Pure admission predicates for the actor implementation; no actual mailbox yet.
+// The supervisor must serialize transitions and reserve before allocating.
+fnc can_admit(int queued, int inflight, int capacity) -> bool {
+    if capacity <= 0 or capacity > 64 or queued < 0 or queued > capacity or inflight < 0 or inflight > capacity then
+        return false
+    fi
+    return queued + inflight < capacity
+}
+fnc can_dispatch(int queued, int inflight, int capacity, int workers) -> bool {
+    if capacity <= 0 or capacity > 64 or workers <= 0 or workers > capacity then
+        return false
+    fi
+    if queued <= 0 or queued > capacity or inflight < 0 or inflight >= workers then
+        return false
+    fi
+    return queued + inflight <= capacity
+}

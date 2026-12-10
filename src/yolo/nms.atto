@@ -1,0 +1,20 @@
+// Scalar floating-point IoU primitive; caller must validate finite areas.
+fnc intersection_over_union(float intersection, float area_a, float area_b) -> float {
+    let union_area = area_a + area_b - intersection
+    if union_area <= 0.0 then
+        return 0.0
+    fi
+    return intersection / union_area
+}
+// Exact integer-pixel NMS decision for a 2048x2048 bounded profile.
+// Invalid inputs never suppress; caller must separately reject invalid detections.
+// Strict IoU > threshold/100. All intermediate products fit signed i32.
+fnc suppress_pair(int a, int b, int intersection, int threshold, bool same_class) -> bool {
+    if a <= 0 or a > 4194304 or b <= 0 or b > 4194304 then
+        return false
+    fi
+    if intersection < 0 or intersection > a or intersection > b or threshold < 0 or threshold > 100 then
+        return false
+    fi
+    return same_class and intersection * 100 > (a + b - intersection) * threshold
+}

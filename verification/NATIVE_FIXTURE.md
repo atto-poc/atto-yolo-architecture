@@ -1,0 +1,3 @@
+# Experimental native verification only
+
+Linux x86-64, official typed ONNX Runtime 1.21.0 C API; fixed digest-checked synthetic Reshape model. Use absolute trusted `ATTO_FIXTURE_CONTROLLER` and `ATTO_FIXTURE_WORKER` executable paths; `ATTO_FIXTURE_DIAGNOSTIC_CONTROL` is the separate diagnostic-emitting test control. Build and run the documented CI workflow. Strict diagnostics reject every worker stderr byte; legacy known-diagnostic opt-in is denied. The bounded controller retires its trusted worker group before reaping and settlement. Not a sandbox or proof of aggregate descendant quiescence, native Atto actors or trained weights. The runtime archive is pinned to previously observed experimental bytes, not an independently published upstream digest.

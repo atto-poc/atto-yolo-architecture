@@ -1,0 +1,4 @@
+// Optional native ONNX ABI adapter; no Python dependency.
+fnc onnx_inference_ready() -> bool {
+    return false
+}

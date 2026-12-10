@@ -1,0 +1,3 @@
+# NMS host boundary
+
+Plain dense arrays and plain detection records only. Reject proxies before descriptor introspection, ignore custom iterators, maps and extra properties; read six own data fields. Exact input index tie-break and strict class-aware IoU. 23,536 local comparisons against pixel-set BigInt oracle (including seeded multi-box histories), 15 controls, zero untrusted hooks. `node verification/nms-boundary.test.mjs`. `z3 -smt2 verification/nms-output.smt2` (first six results) checks four UNSAT geometry/order obligations and two SAT mutants. Threshold monotonicity is pairwise only, not a claim that greedy NMS output sets are nested. Host-only, not actual Atto compiler evidence. Trusted JS intrinsics and isolated realm assumed.

@@ -1,0 +1,16 @@
+// Candidate standalone scalar guest; does not execute real workers.
+fnc main() -> int {
+    let current = 2
+    let stale = 1
+    let phase = 3
+    if current eq stale then
+        return 1
+    fi
+    if phase eq 2 then
+        return 2
+    fi
+    if phase neq 3 then
+        return 3
+    fi
+    return 0
+}

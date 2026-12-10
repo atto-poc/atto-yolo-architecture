@@ -1,0 +1,15 @@
+// Pure bounded reservation predicates; supervisor serializes all state changes.
+// Bytes include all simultaneously live frame-owned buffers and scratch reservations.
+fnc can_reserve_bytes(int used, int need, int budget) -> bool {
+    if budget <= 0 or budget > 2147483647 or used < 0 or used > budget or need <= 0 then
+        return false
+    fi
+    return need <= budget - used
+}
+// A generation is never reused or wrapped; an exhausted slot is retired.
+fnc can_issue_generation(int generation) -> bool {
+    return generation >= 0 and generation < 2147483647
+}
+fnc matches_ticket(int current_generation, int requested_generation) -> bool {
+    return current_generation > 0 and current_generation <= 2147483647 and current_generation eq requested_generation
+}

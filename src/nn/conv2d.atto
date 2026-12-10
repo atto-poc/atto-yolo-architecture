@@ -1,0 +1,4 @@
+// Scalar inner accumulation primitive; full padded/strided convolution pending.
+fnc conv_accumulate(float acc, float pixel, float weight) -> float {
+    return acc + pixel * weight
+}

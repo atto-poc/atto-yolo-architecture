@@ -1,0 +1,21 @@
+// Actor integration pending. Bounded nearest-neighbor geometry, integer pixels.
+// Each axis must be in [1,2048]; return -1 before arithmetic on invalid inputs.
+fnc letterbox_extent(int source_axis, int source_other, int target_axis, int target_other) -> int {
+    if source_axis <= 0 or source_axis > 2048 or source_other <= 0 or source_other > 2048 or target_axis <= 0 or target_axis > 2048 or target_other <= 0 or target_other > 2048 then
+        return -1
+    fi
+    if target_axis * source_other <= target_other * source_axis then
+        return target_axis
+    fi
+    let scaled = source_axis * target_other / source_other
+    if scaled eq 0 then
+        return 1
+    fi
+    return scaled
+}
+fnc nearest_source(int pixel, int source_extent, int resized_extent) -> int {
+    if source_extent <= 0 or source_extent > 2048 or resized_extent <= 0 or resized_extent > 2048 or pixel < 0 or pixel >= resized_extent then
+        return -1
+    fi
+    return pixel * source_extent / resized_extent
+}

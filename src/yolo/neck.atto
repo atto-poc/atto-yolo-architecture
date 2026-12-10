@@ -1,0 +1,2 @@
+// Planned FPN/PAN: upsample coarse maps, concatenate lateral maps,
+// fuse with convolution, then aggregate bottom-up. Validate spatial shapes.

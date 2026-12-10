@@ -1,0 +1,2 @@
+// Actor contract: decode boxes, clip to source image, filter and class-aware NMS.
+// Emit frame ID and structured detections; release frame ownership on completion.

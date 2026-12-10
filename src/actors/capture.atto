@@ -1,0 +1,2 @@
+// Actor contract: monotonically numbered frames, bounded mailbox, explicit drop policy.
+// Camera integration and actor syntax qualification pending.

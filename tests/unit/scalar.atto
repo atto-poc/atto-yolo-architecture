@@ -1,0 +1,7 @@
+fnc main() -> int {
+    let acc = 2 * 3 + 4 * 5
+    if acc eq 26 then
+        return 0
+    fi
+    return 1
+}
