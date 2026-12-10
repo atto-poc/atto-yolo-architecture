@@ -62,8 +62,9 @@ try {
         assert.equal(WebAssembly.Module.imports(mod).length,0,'no host inference imports');
         const instance=new WebAssembly.Instance(mod,{});
         assert.equal(typeof instance.exports.main,'function');
-        assert(expected>=0n&&expected<=188n);
-        assert.equal(instance.exports.main(),Number(expected));
+        const observed=instance.exports.main();
+        assert.equal(typeof observed,'bigint','expected full-width Wasm i64 result');
+        assert.equal(observed,expected);
       }
       if(m)mutated++;else ordinary++;
     }
