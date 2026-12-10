@@ -28,3 +28,9 @@ jobs:
           CC=gcc SANITIZERS=thread sh verification/run-tensor-resample.sh
           sh verification/run-tensor-fusion.sh
           CC=gcc SANITIZERS=thread sh verification/run-tensor-fusion.sh
+          sh verification/run-tensor-graph.sh
+          CC=gcc SANITIZERS=thread sh verification/run-tensor-graph.sh
+          sh verification/run-tensor-graph-wasm.sh
+          sh verification/run-tensor-compact.sh
+          CC=gcc SANITIZERS=thread sh verification/run-tensor-compact.sh
+          sh verification/run-tensor-compact-wasm.sh
