@@ -7,4 +7,7 @@
  * publication are individually atomic, not a multi-owner transaction.
  * No scratch ticket escapes. Caller must keep owner objects alive. */
 int ct_graph(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket,uint32_t scratch_id);
+/* Fixed graph specialization; 64 bytes of logical scratch payload.
+ * Snapshot and final publication independently atomic; no scratch identities. */
+int ct_graph_compact(concurrent_tensor*,to_ticket,concurrent_tensor*,to_ticket);
 #endif
