@@ -1,0 +1,5 @@
+// Bounded domain: binary cell pixels, local 0..4, local <= coarse <= 16.
+// Arithmetic form is a domain-specialization, not general conditional lowering.
+fnc cell(int a, int b, int c, int d): int { return a+b+c+d; }
+fnc fused(int local, int coarse): int { return local*16+coarse; }
+fnc selected(int local): int { return (local+1)/4; }
