@@ -1,0 +1,50 @@
+name: Abstract RGB tensor layout
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  rgb-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install standalone solver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+          z3 --version
+      - name: Prove layout and detect mutant (abstract model only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          z3 -smt2 verification/rgb-layout.smt2 | tee solver-output.txt
+          if grep -Eiq 'error|unknown|unsupported' solver-output.txt; then exit 1; fi
+          printf 'unsat\nunsat\nunsat\nsat\n' > expected.txt
+          grep -E '^(sat|unsat|unknown)$' solver-output.txt > actual.txt
+          diff -u expected.txt actual.txt
+      - name: Prove input spans and transport credits (abstract models only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          z3 -smt2 verification/input-transport.smt2 | tee input-transport-output.txt
+          printf 'unsat\nsat\nunsat\nunsat\nsat\nunsat\nunsat\nunsat\nsat\nsat\n' > input-transport-expected.txt
+          diff -u input-transport-expected.txt input-transport-output.txt
+      - name: Prove NMS and output storage bounds (abstract models only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          z3 -smt2 verification/nms-output.smt2 | tee nms-output-actual.txt
+          printf 'unsat\nsat\nunsat\nunsat\nsat\nunsat\nunsat\nsat\nunsat\nunsat\nsat\nunsat\n' > nms-output-expected.txt
+          diff -u nms-output-expected.txt nms-output-actual.txt
+      - name: Prove pipeline, VJP and core vision bounds (abstract models only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          z3 -smt2 verification/pipeline-vjp.smt2 | tee pipeline-vjp-actual.txt
+          printf '%s\n' unsat unsat sat unsat unsat sat unsat unsat unsat unsat sat unsat sat unsat unsat unsat unsat sat > pipeline-vjp-expected.txt
+          diff -u pipeline-vjp-expected.txt pipeline-vjp-actual.txt
+          z3 -smt2 verification/vision-core.smt2 | tee vision-core-actual.txt
+          printf '%s\n' unsat sat unsat unsat sat unsat unsat unsat unsat sat unsat unsat unsat unsat sat > vision-core-expected.txt
+          diff -u vision-core-expected.txt vision-core-actual.txt
