@@ -1,0 +1,5 @@
+# Bounded trusted-fixture controller candidate
+
+Linux-specific C verification controller for the official-header ONNX fixture worker. Preserves the 40-byte frame, exact generation, strict stderr and output admission, private working directory, clean environment, bounded address space (512 MiB), CPU (3 seconds soft/4 hard), file size (1 MiB), no core dump, descriptor limit, and monotonic wall deadline. Observes leader exit without reaping, retires the group, then reaps before publishing the exact reply. Uses close_range and fails closed if unavailable. Absolute worker path is a trusted configuration, not arbitrary input. Request reading assumes caller closes stdin; this is not a general sandbox, aggregate cgroup memory or descendant-quiescence proof.
+
+Tests require eight genuine ORT replies, a separate host control, ten rejections including timeout, diagnostics, output cap, stale generation, nonzero exit, malformed/truncated reply, absent executable, truncated and oversized request. Successful receipt has zero stderr bytes and empty SHA-256. Previous Python transport remains until host pipeline integration and cancellation/credit settlement are qualified.

@@ -7,7 +7,7 @@ const budget=(w,h)=>w*h*3+2*24+24;
 // Planar tensor becomes [0,0,1,1,s/255,0]. Reshape is the actual native graph.
 const rgb=(w,h,s)=>{const a=new Uint8Array(3*w*h).fill(137);a.set([0,255,s],0);a.set([0,255,0],3*(w/2));return a;};
 const expected=(w,h,s)=>[{x1:0,y1:0,x2:w/2,y2:h,score:Math.round(Math.fround(s/255)*1e6),cls:0}];
-const mk=(w,h,options={})=>createNativeFixturePipeline({byteBudget:budget(w,h),allowKnownDiagnostics:true,onReceipt:r=>receipts.push(r),...options});
+const mk=(w,h,options={})=>createNativeFixturePipeline({byteBudget:budget(w,h),onReceipt:r=>receipts.push(r),...options});
 for(const w of [2,4,8,16]){const h=w/2,p=mk(w,h);for(const s of [0,1,17,64,127,128,254,255]){assert.deepEqual(await p.inferRgb(rgb(w,h,s),w,h),expected(w,h,s));native++;}await p.close();}
 // The raw reply must preserve every Float32 bit (including subnormal scores),
 // before decoded-row score quantization. Test all byte-normalized values too.
@@ -22,8 +22,8 @@ assert.deepEqual(await p.inferRgb(rgb(4,2,255),4,2),expected(4,2,255));native++;
 const bad=rgb(4,2,128);bad[0]=255;await assert.rejects(()=>p.inferRgb(bad,4,2),RangeError);controls++;
 assert.deepEqual(await p.inferRgb(rgb(4,2,0),4,2),expected(4,2,0));native++;controls++;
 await p.close();await p.close();await assert.rejects(()=>p.inferRgb(rgb(4,2,1),4,2),/unavailable/);controls++;
-const strict=mk(2,1,{allowKnownDiagnostics:false});await assert.rejects(()=>strict.inferRgb(rgb(2,1,128),2,1),/controller failed/);await strict.close();controls++;
+const strict=mk(2,1,{worker:process.env.ATTO_FIXTURE_DIAGNOSTIC_CONTROL});await assert.rejects(()=>strict.inferRgb(rgb(2,1,128),2,1),/controller failed/);await strict.close();controls++;
 const under=mk(2,1,{byteBudget:budget(2,1)-1});let previous=receipts.length;await assert.rejects(()=>under.inferRgb(rgb(2,1,128),2,1),/budget/);assert.equal(receipts.length,previous);await under.close();controls++;
 const zero=mk(2,1,{limit:0});assert.deepEqual(await zero.inferRgb(rgb(2,1,128),2,1),[]);await zero.close();controls++;
-assert.equal(receipts.length,native+2);assert(receipts.every(r=>r.returncode===0&&!r.timeout&&r.duplicate_schema_lines===567&&r.stderr_sha256==='216a59fcc0b40bb2f2779f556548922605048b0ca77b316709ee3999e71079aa'));
+assert.equal(receipts.length,native+2);assert(receipts.every(r=>r.returncode===0&&!r.timeout&&r.stderr_bytes===0&&r.duplicate_schema_lines===0&&r.stderr_sha256==='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'));
 console.log(JSON.stringify({native_source_box_matches:native,native_successful_worker_receipts:receipts.length,additional_native_cancelled:1,additional_native_invalid_geometry:1,additional_native_zero_limit:1,strict_diagnostics_rejection:1,wire_float32_roundtrips:wire,controls,fixtureSha256:fixtureProfile.sha256,diagnosticSha256:receipts[0].stderr_sha256,diagnosticsPerSession:receipts[0].duplicate_schema_lines}));
