@@ -1,0 +1,27 @@
+name: Fixture wire qualification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile and execute independent float and framing controls
+        run: |
+          set -euo pipefail
+          for opt in -O0 -O2; do
+            cc -std=c11 -Wall -Wextra -Werror "$opt" -fsanitize=undefined -fno-sanitize-recover=all -DFIXTURE_WIRE_TEST verification/fixture-wire.c -o /tmp/fixture-wire
+            /tmp/fixture-wire
+          done
+      - name: Verify complete ordered solver output
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends z3
+          z3 -smt2 verification/fixture-wire.smt2 > /tmp/fixture-wire.actual
+          printf '%s\n' unsat sat sat unsat sat unsat > /tmp/fixture-wire.expected
+          diff -u /tmp/fixture-wire.expected /tmp/fixture-wire.actual

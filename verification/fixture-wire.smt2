@@ -1,0 +1,41 @@
+; IEEE binary32 raw bits, exact little-endian framing. Abstract predicates only.
+(set-option :timeout 3000)
+(set-logic QF_BVFP)
+(declare-const bits (_ BitVec 32))
+(define-fun x () (_ FloatingPoint 8 24) ((_ to_fp 8 24) bits))
+(define-fun admitted () Bool (or (= bits #x80000000) (bvule bits #x3f800000)))
+(define-fun reference () Bool (and (not (fp.isNaN x)) (not (fp.isInfinite x)) (fp.geq x (_ +zero 8 24)) (fp.leq x ((_ to_fp 8 24) #x3f800000))))
+; Integer predicate agrees with IEEE finite [0,1], including negative zero.
+(push)
+(assert (xor admitted reference))
+(check-sat)
+(pop)
+; Removing negative-zero exception changes contract.
+(push)
+(assert (xor (bvule bits #x3f800000) reference))
+(check-sat)
+(pop)
+; Comparing magnitude only incorrectly accepts negatives.
+(push)
+(assert (and (bvule (bvand bits #x7fffffff) #x3f800000) (not reference)))
+(check-sat)
+(pop)
+(declare-const g (_ BitVec 32))
+(declare-const reply (_ BitVec 32))
+(define-fun valid-g () Bool (and (bvuge g #x00000001) (bvule g #x7fffffff)))
+; Stale replies cannot match exact generation.
+(push)
+(assert (and valid-g (not (= reply g)) (= reply g)))
+(check-sat)
+(pop)
+; Truncating the generation admits an old reply.
+(push)
+(assert (and valid-g (bvuge reply #x00000001) (bvule reply #x7fffffff) (not (= reply g)) (= ((_ extract 15 0) reply) ((_ extract 15 0) g))))
+(check-sat)
+(pop)
+; No wrap within the admitted next-generation transition.
+(push)
+(assert (and valid-g (bvult g #x7fffffff)))
+(assert (or (bvule (bvadd g #x00000001) g) (bvugt (bvadd g #x00000001) #x7fffffff)))
+(check-sat)
+(pop)
