@@ -1,0 +1,4 @@
+// Only binary pixels 0 or 1 are admitted by this fixture.
+fnc cell(int a, int b, int c, int d): int { return a+b+c+d; }
+fnc fused(int local, int coarse): int { return local*16+coarse; }
+fnc selected(int a, int b, int c, int d): int { return a*b*c+a*b*d+a*c*d+b*c*d-3*a*b*c*d; }
