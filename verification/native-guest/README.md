@@ -19,3 +19,7 @@ The identical canonical scalar fixture `contracts/atto-parity-v1/add.atto` (blob
 ## Cranelift Linux AOT adapter
 
 Run `node verification/native-guest/cranelift-qualify.mjs /absolute/path/to/orescranelift` against a pinned compiler. It uses the checked full-width `oreslang_scalar_entry` ABI, four dynamic i64 input parameters, an ELF object and an independent C dot-product oracle. Three ordinary kernels and three compiled mutations each evaluate all 81 inputs, with the host driver linked at -O0/-O2 (972 calls in total). The optimization levels refer to the C driver, not distinct compiler optimization modes. Require exact status/value and output counts. `--harness-self-test` uses independent C control implementations, not Atto output, and rejects wrong value/status controls; it must report guestRuns=0. Record source and compiler commits. Native Cranelift execution is pending; no cross-backend parity admission.
+
+## Closed linked Cranelift profile
+
+The exact prior carrier run 48622403519 passed Rust (486 ordinary + 6 compiled mutations), host checks and Z3, but rejected the parameterized linked entry with E_LINK_MAIN_ARITY. `cranelift-closed.mjs` keeps the same kernels and exhausts 81 input vectors through zero-argument linked main wrappers, matching full i64 status/value through the C ABI. Both C-driver optimization levels run all original and mutated cases (972 total). The dynamic entry rejection is checked explicitly, not counted as a guest pass. This qualifies closed calls only, not dynamic external invocation or general parity.
