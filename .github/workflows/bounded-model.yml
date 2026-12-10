@@ -15,5 +15,14 @@ jobs:
           node verification/bounded-model.mjs
           node verification/frame-lifecycle.mjs
           node verification/reference-differential.mjs
+          node verification/preprocess-differential.mjs
+          node verification/inference-contract.mjs
+          node verification/raw-yolo-differential.mjs
+          node verification/model-coordinate.test.mjs
+          node verification/inference-refinement.test.mjs
+          node verification/nms-boundary.test.mjs
+          node verification/input-boundary.test.mjs
+          node verification/output-boundary.test.mjs
+          node verification/pipeline.test.mjs
           node verification/tiny-graph.mjs
           node verification/channel-conv.mjs

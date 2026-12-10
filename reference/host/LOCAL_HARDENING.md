@@ -1,0 +1,3 @@
+# Host loader and coordinate restoration
+
+Integrate two previously tested local modules. POSIX O_NONBLOCK and O_NOFOLLOW prevent opening a final-path symlink or blocking on a FIFO before type admission; digest pins file bytes, not model safety. Parent directories and model/runtime are trusted. Restore boxes after NMS using trusted geometry and plain validated detections; not an untrusted object boundary. Independent integer-coordinate oracle and actual file admission tests run in host CI. Not Atto execution or trained inference. Other local lifecycle and native-worker experiments remain outside this commit.
