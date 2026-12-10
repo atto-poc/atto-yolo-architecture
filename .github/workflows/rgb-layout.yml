@@ -38,3 +38,13 @@ jobs:
           z3 -smt2 verification/nms-output.smt2 | tee nms-output-actual.txt
           printf 'unsat\nsat\nunsat\nunsat\nsat\nunsat\nunsat\nsat\nunsat\nunsat\nsat\nunsat\n' > nms-output-expected.txt
           diff -u nms-output-expected.txt nms-output-actual.txt
+      - name: Prove pipeline, VJP and core vision bounds (abstract models only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          z3 -smt2 verification/pipeline-vjp.smt2 | tee pipeline-vjp-actual.txt
+          printf '%s\n' unsat unsat sat unsat unsat sat unsat unsat unsat unsat sat unsat sat unsat unsat unsat unsat sat > pipeline-vjp-expected.txt
+          diff -u pipeline-vjp-expected.txt pipeline-vjp-actual.txt
+          z3 -smt2 verification/vision-core.smt2 | tee vision-core-actual.txt
+          printf '%s\n' unsat sat unsat unsat sat unsat unsat unsat unsat sat unsat unsat unsat unsat sat > vision-core-expected.txt
+          diff -u vision-core-expected.txt vision-core-actual.txt
