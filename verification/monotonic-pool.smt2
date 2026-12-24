@@ -1,0 +1,23 @@
+(set-logic QF_LIA)
+; Abstract sample/decision contract; actual scheduler may run late.
+(declare-const previous Int)
+(declare-const sample Int)
+(declare-const deadline Int)
+(declare-const phase Int)
+(declare-const timed Bool)
+(assert (and (<= 0 previous) (<= previous sample) (<= sample 18446744073709551615) (<= 0 deadline) (<= deadline 18446744073709551615) (<= 0 phase) (<= phase 4)))
+(define-fun expired () Bool (and timed (<= deadline sample)))
+(define-fun refreshed () Int (ite expired (ite (= phase 1) 0 (ite (= phase 2) 3 phase)) phase))
+(define-fun claim () Bool (= refreshed 1))
+(define-fun publish () Bool (= refreshed 2))
+(push) (assert expired) (assert claim) (check-sat) (pop)
+(push) (assert expired) (assert publish) (check-sat) (pop)
+(push) (assert (= phase 4)) (assert (distinct refreshed 4)) (check-sat) (pop)
+(push) (assert (not timed)) (assert (distinct refreshed phase)) (check-sat) (pop)
+; two live deadlines: earliest selected, neither can precede selected value
+(declare-const a Int) (declare-const b Int)
+(assert (and (> a sample) (> b sample)))
+(define-fun next () Int (ite (< a b) a b))
+(push) (assert (or (> next a) (> next b) (and (distinct next a) (distinct next b)))) (check-sat) (pop)
+; mutant uses previous sample during settlement
+(push) (assert timed) (assert (= phase 2)) (assert (< previous deadline)) (assert (<= deadline sample)) (assert (not publish)) (check-sat) (pop)

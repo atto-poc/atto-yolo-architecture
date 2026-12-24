@@ -26,3 +26,8 @@ jobs:
           node verification/pipeline.test.mjs
           node verification/tiny-graph.mjs
           node verification/channel-conv.mjs
+          node verification/neck-ops.mjs
+          node verification/integrated-graph.mjs
+          node verification/checked-input.mjs
+          node verification/nms-edge-grid.mjs
+          node verification/supervisor-buffer-isolation.mjs

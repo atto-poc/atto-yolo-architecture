@@ -1,0 +1,3 @@
+# Owned tensor fusion and requantization
+
+Three distinct owners, ordered locks, all lease and shape validation before writes. Int8 input requantization, multiplier 0..65535, shift 0..31, ties away from zero, int8 saturation. Local ASan/UBSan and TSan each passed 1921 concatenation and 1601 requantization cases (676672 numerical cells), 18 negative controls, 24 unchanged cells and 192 concurrent races. Freestanding single-threaded wasm32 numerical and rejection suite passed, zero imports. Four compiled mutants detected. Z3 ten UNSAT and three expected SAT. Local mutation and Wasm runners and receipts retained in local bundle. Handwritten C, no native Atto compilation or complete C11 refinement proof.

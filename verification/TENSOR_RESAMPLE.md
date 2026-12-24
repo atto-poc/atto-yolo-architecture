@@ -1,0 +1,3 @@
+# Owned spatial resampling
+
+Max pool 2x2 stride two drops incomplete edges. Nearest-neighbor 2x upsampling duplicates values. Same channel count, exact spatial shapes, distinct owners, ordered locks, valid live leases. No heap allocation in kernel, no fairness, hard real time, GPU or Atto compiler claim. Local ASan/UBSan and TSan each passed 1025 pool cases, 1025 upsample cases, 356482 cell checks, 128 opposite-operation races and six rejection controls. Prior pointwise regression rerun. Three compiled mutants detected. Z3 six UNSAT and two expected SAT; mathematical per-axis bounds and local max properties only. Local mutation script retained in qualification archive.

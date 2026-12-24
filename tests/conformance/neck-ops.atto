@@ -1,0 +1,34 @@
+// Standalone scalar conformance candidate; compile/execute per backend.
+fnc max2(int a, int b): int {
+    if a > b {
+        return a;
+    }
+    return b;
+}
+fnc clamp_i8(int x): int {
+    if x < -128 {
+        return -128;
+    }
+    if x > 127 {
+        return 127;
+    }
+    return x;
+}
+pub fnc main(): int {
+    if max2(max2(-128, -2), max2(5, 127)) != 127 {
+        return 1;
+    }
+    if max2(-9, -17) != -9 {
+        return 2;
+    }
+    if clamp_i8(128) != 127 || clamp_i8(-129) != -128 {
+        return 3;
+    }
+    if clamp_i8(-7) != -7 {
+        return 4;
+    }
+    if (15 * 64 + 63) * 64 + 63 != 65535 {
+        return 5;
+    }
+    return 0;
+}

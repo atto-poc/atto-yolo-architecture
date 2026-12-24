@@ -1,0 +1,20 @@
+(set-logic QF_LIA)
+; Mathematical per-axis bounds; no C11 refinement claim.
+(declare-const h Int)(declare-const w Int)(declare-const y Int)(declare-const x Int)
+(assert (and (<= 2 h 64) (<= 2 w 64) (<= 0 y) (< y (div h 2)) (<= 0 x) (< x (div w 2))))
+(push)(assert (or (< (* 2 y) 0) (>= (+ (* 2 y) 1) h)))(check-sat)(pop)
+(push)(assert (or (< (* 2 x) 0) (>= (+ (* 2 x) 1) w)))(check-sat)(pop)
+(declare-const a Int)(declare-const b Int)(declare-const u Int)(declare-const v Int)
+(assert (and (<= 1 a 32) (<= 1 b 32) (<= 0 u) (< u (* 2 a)) (<= 0 v) (< v (* 2 b))))
+(push)(assert (or (< (div u 2) 0) (>= (div u 2) a)))(check-sat)(pop)
+(push)(assert (or (< (div v 2) 0) (>= (div v 2) b)))(check-sat)(pop)
+(declare-const p Int)(declare-const q Int)(declare-const r Int)(declare-const s Int)
+(assert (and (<= (- 128) p 127) (<= (- 128) q 127) (<= (- 128) r 127) (<= (- 128) s 127)))
+(define-fun max2 ((a Int)(b Int)) Int (ite (> a b) a b))
+(define-fun pool () Int (max2 (max2 p q) (max2 r s)))
+(push)(assert (or (< pool (- 128)) (> pool 127)))(check-sat)(pop)
+(push)(assert (distinct (max2 (max2 p p) (max2 p p)) p))(check-sat)(pop)
+; Mutant: round odd source dimension upward, read beyond edge.
+(push)(assert (= h 3))(assert (>= (+ (* 2 (div h 2)) 1) h))(check-sat)(pop)
+; Mutant: use top-left instead of maximum.
+(push)(assert (> q p))(assert (distinct pool p))(check-sat)(pop)
