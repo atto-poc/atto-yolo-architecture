@@ -1,0 +1,3 @@
+# Forge and JavaScript binary component qualification
+
+Same binary-components.atto as the merged Rust/Cranelift/LLVM/Java qualifications. Forge uses emit-call-asm x86_64, verifies ELF object and no unresolved symbols, then observes full i64 value and zero tag/effect through the native ABI at two C-driver optimization levels. JS uses compileToIR and compileIR and executes the actual generated ESM with BigInt returns. 107 ordinary inputs plus three compiled mutations in each route; no host inference fallback. This is bounded component parity, not general tensor or conditional parity. CI pending.
