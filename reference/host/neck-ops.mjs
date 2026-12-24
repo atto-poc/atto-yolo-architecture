@@ -1,11 +1,11 @@
+import {ownData,checkedArray} from './checked-input.mjs';
 // Independent int8 host reference; no native compiler or model accuracy claim.
 function checkedMap(t){
  const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
- if(!t)throw RangeError("tensor shape");
- const {c,h,w,data:raw}=t;
+ if(!t||typeof t!=="object")throw RangeError("tensor shape");
+ const c=ownData(t,"c"),h=ownData(t,"h"),w=ownData(t,"w"),raw=ownData(t,"data");
  if(!int(c,1,16)||!int(h,1,64)||!int(w,1,64)||!Array.isArray(raw)||raw.length!==c*h*w)throw RangeError("tensor shape");
- const data=new Array(c*h*w);
- for(let i=0;i<data.length;i++){const v=raw[i];if(!Object.prototype.hasOwnProperty.call(raw,i)||!int(v,-128,127))throw RangeError("int8 data");data[i]=v;}
+ const data=checkedArray(raw,c*h*w,v=>int(v,-128,127));
  return {c,h,w,data};
 }
 export function requantize(x,m,shift,z=0){

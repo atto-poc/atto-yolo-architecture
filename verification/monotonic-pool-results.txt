@@ -1,0 +1,4 @@
+Clang ASan/UBSan and GCC TSan: fake_clock=256 real_timer=32 worker_threads=288 PASS each.
+Existing ASan/UBSan sleeping pool, deadline, close and worker-pool suites passed.
+Two compiled mutants stale_claim and stale_settle rejected with assertion failure (134).
+Z3: unsat unsat unsat unsat unsat sat (expected). Candidate Atto guest not compiled.
