@@ -1,0 +1,3 @@
+# Host input snapshot hardening
+
+Dense own data properties only; arrays copied by bounded index rather than caller iterators or methods. NMS validates and retains the same six scalar values, not object spread. Accessors, holes and inherited fields rejected without invoking ordinary getters. Unrelated properties ignored. Proxy traps and modified realm intrinsics are outside the contract. V8 regression: {"rejected":34,"accepted":10,"gettersInvoked":0}. The four existing numerical graph suites were rerun against the hardened operators. This is JS reference verification, not Atto compiler execution.

@@ -1,0 +1,3 @@
+# Concurrent tensor owner reference
+
+Fixed int8 NCHW capacity 65,536. Atomic acquire/release lock, serialized calls, monotonic close, no new leases/reshape after close. Live leases retain access until release. Join every caller before destruction; drained is not lifetime authority. No direct core access, fairness, lock freedom, native Atto execution, GPU fence or complete C11 proof. Locally executed exact C sources and test: 512 scenarios and 1,536 threads per ASan/UBSan and TSan run. Three mutations detected after strengthening post-drain assertions. Z3 4.13.3.0 six UNSAT and expected SAT. Local original serialized tests and mutation scripts retained in separate qualification archive; not all transferred here.

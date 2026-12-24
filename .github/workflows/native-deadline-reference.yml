@@ -1,0 +1,19 @@
+name: Native C reference deadline protocol
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  native-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Exact-head C reference ASan and UBSan (not Atto execution)
+        run: |
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          sh verification/run-pool-deadline.sh
+          sh verification/run-sleeping-pool.sh
+          sh verification/run-monotonic-pool.sh

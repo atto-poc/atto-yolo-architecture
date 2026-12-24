@@ -1,0 +1,25 @@
+// Scalar wait/claim/stop predicates; not a threaded Atto guest.
+fnc decision(int mode, int queued, int active, int workers) -> int {
+    if mode eq 2 or (mode eq 1 and queued eq 0) then
+        return 0
+    fi
+    if queued > 0 and active < workers then
+        return 1
+    fi
+    return 2
+}
+fnc main() -> int {
+    if decision(0, 0, 0, 1) neq 2 then
+        return 1
+    fi
+    if decision(0, 1, 0, 1) neq 1 then
+        return 2
+    fi
+    if decision(0, 1, 1, 1) neq 2 then
+        return 3
+    fi
+    if decision(1, 0, 1, 1) neq 0 or decision(2, 1, 0, 1) neq 0 then
+        return 4
+    fi
+    return 0
+}
