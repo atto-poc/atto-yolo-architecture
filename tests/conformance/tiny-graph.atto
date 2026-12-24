@@ -1,0 +1,36 @@
+// Portable bounded integer graph fixture; actual compiler receipts required.
+fnc cell(int a, int b, int c, int d): int {
+    return a + b + c + d;
+}
+fnc fused(int local, int coarse): int {
+    return local * 16 + coarse;
+}
+fnc selected(int local): int {
+    if local >= 3 {
+        return 1;
+    }
+    return 0;
+}
+pub fnc main(): int {
+    const int a = cell(1, 1, 1, 1);
+    const int b = cell(1, 0, 1, 1);
+    const int c = cell(0, 0, 0, 0);
+    const int d = cell(1, 0, 0, 1);
+    const int coarse = a + b + c + d;
+    if coarse != 9 {
+        return 1;
+    }
+    if fused(a, coarse) != 73 || fused(b, coarse) != 57 {
+        return 2;
+    }
+    if fused(c, coarse) != 9 || fused(d, coarse) != 41 {
+        return 3;
+    }
+    if selected(a) + selected(b) + selected(c) + selected(d) != 2 {
+        return 4;
+    }
+    if 1000000 + 49 * 255 * 127 != 2586865 {
+        return 5;
+    }
+    return 0;
+}

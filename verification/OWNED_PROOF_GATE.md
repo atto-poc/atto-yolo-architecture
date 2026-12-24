@@ -1,0 +1,3 @@
+# Owned tensor solver gate
+
+Eight existing SMT-LIB suites are now mandatory in CI. Complete ordered outcomes: 61 UNSAT obligations and 16 expected SAT controls (77 total). Nonzero solver exit, timeout/unknown, missing/extra output or mismatch fails the workflow. The suite models abstract serialized ownership, checked spans, lock-order acyclicity, convolution and quantization bounds, resampling, failure-atomic publication and staged/compact mathematical equivalence. Neither this gate nor the C sanitizer suite is a proof of compiler lowering, C11 memory-model refinement, full physical lifetime or native Atto tensor execution. The models are unchanged; some guard implications are definitional rather than independent refinement proofs.

@@ -1,0 +1,22 @@
+// Portable scalar qualification candidate. No native receipt yet.
+fnc offset(int c, int y, int x, int h, int w): int {
+    return (c * h + y) * w + x;
+}
+pub fnc main(): int {
+    if offset(15, 63, 63, 64, 64) != 65535 {
+        return 1;
+    }
+    if offset(15, 69, 69, 70, 70) != 78399 {
+        return 2;
+    }
+    if offset(0, 1, 0, 2, 2) == offset(1, 0, 0, 2, 2) {
+        return 3;
+    }
+    if 1000000 + 16 * 49 * 255 * 127 != 26389840 {
+        return 4;
+    }
+    if 2 * 3 + 4 * 5 - 6 * 7 + 8 * 9 != 56 {
+        return 5;
+    }
+    return 0;
+}

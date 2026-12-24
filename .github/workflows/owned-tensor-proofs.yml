@@ -1,0 +1,39 @@
+name: Owned tensor abstract proof qualification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  solver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Run complete ordered proof and fault-witness transcripts
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends z3
+          z3 --version
+          prove() {
+            local suite="$1"; shift
+            z3 -T:60 -smt2 "verification/$suite.smt2" > /tmp/owned-proof-actual
+            printf '%s\n' "$@" > /tmp/owned-proof-expected
+            diff -u /tmp/owned-proof-expected /tmp/owned-proof-actual
+            printf 'OWNED_PROOF_PASS suite=%s queries=%s\n' "$suite" "$#"
+          }
+          prove tensor-concurrent-close unsat unsat unsat unsat unsat unsat sat
+          prove bulk unsat unsat unsat unsat unsat unsat unsat sat sat
+          prove conv unsat unsat unsat unsat unsat unsat sat sat
+          prove pointwise unsat unsat unsat unsat unsat unsat unsat sat sat
+          prove resample unsat unsat unsat unsat unsat unsat sat sat
+          prove fusion unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat sat
+          prove graph unsat unsat unsat unsat unsat unsat unsat unsat sat sat
+          prove compact unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat unsat sat sat
+          git diff --exit-code HEAD
